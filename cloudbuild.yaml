@@ -7,7 +7,7 @@ steps:
   - name: 'gcr.io/cloud-builders/docker'
     args: ['push', 'gcr.io/$PROJECT_ID/hudisthinking:$COMMIT_SHA']
 
-  # 3. Deploy container image to Google Cloud Run
+  # 3. Deploy container image to Google Cloud Run (max 1 instance, scale to 0 when idle)
   - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
     entrypoint: gcloud
     args:
@@ -21,6 +21,52 @@ steps:
       - '--platform'
       - 'managed'
       - '--allow-unauthenticated'
+      - '--min-instances=0'
+      - '--max-instances=1'
+
+  # 4. Delete old inactive Cloud Run revisions (keep only the latest ready revision)
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: bash
+    args:
+      - '-c'
+      - |
+        LATEST=$(gcloud run services describe hudisthinking-repo \
+          --project="$PROJECT_ID" \
+          --region=us-east1 \
+          --format="value(status.latestReadyRevisionName)" \
+          --quiet)
+        echo "Keeping active revision: $$LATEST"
+        for REV in $(gcloud run revisions list \
+          --service=hudisthinking-repo \
+          --project="$PROJECT_ID" \
+          --region=us-east1 \
+          --format="value(metadata.name)" \
+          --quiet); do
+          if [ "$$REV" != "$$LATEST" ]; then
+            echo "Deleting old revision: $$REV"
+            gcloud run revisions delete "$$REV" \
+              --project="$PROJECT_ID" \
+              --region=us-east1 \
+              --quiet || true
+          fi
+        done
+
+  # 5. Delete old container images so previous builds are not preserved
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: bash
+    args:
+      - '-c'
+      - |
+        KEEP_TAG="$COMMIT_SHA"
+        for DIGEST in $(gcloud container images list-tags "gcr.io/$PROJECT_ID/hudisthinking" \
+          --filter="-tags:$$KEEP_TAG" \
+          --format="get(digest)" \
+          --quiet); do
+          echo "Deleting old image: gcr.io/$PROJECT_ID/hudisthinking@$$DIGEST"
+          gcloud container images delete "gcr.io/$PROJECT_ID/hudisthinking@$$DIGEST" \
+            --force-delete-tags \
+            --quiet || true
+        done
 
 images:
   - 'gcr.io/$PROJECT_ID/hudisthinking:$COMMIT_SHA'
