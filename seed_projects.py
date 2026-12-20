@@ -271,6 +271,41 @@ def seed():
                 'meta_description': "The Detective's Belief Board — interactive argument and belief visualization app.",
             },
         },
+        {
+            'slug': 'interactive-writer',
+            'defaults': {
+                'title': 'Interactive Writer',
+                'project_type': cat_tools,
+                'tagline': 'A zero-dependency local dark-theme writing app with tactile keystroke sounds, flow combos, roguelike perks, themes, sprints, and analytics.',
+                'description': (
+                    '**Interactive Writer** is a lightweight, zero-dependency local dark-theme writing app '
+                    'built for writing momentum and tactile feedback.\n\n'
+                    '### Features\n'
+                    '- **Local Markdown Library** — Projects, folders, and `.md` notes with drag-and-drop organization, '
+                    'quick switcher (`Ctrl+P`), and live Markdown preview (`Ctrl+E`).\n'
+                    '- **Tactile Keystroke Sounds** — 11 real recorded switch and typewriter sound packs played via Web Audio API with zero latency.\n'
+                    '- **Combo / Flow Meter** — Builds as you type, shifts accent colors, and gently drains when paused.\n'
+                    '- **XP, Levels & Roguelike Perks** — Exponential progression with weighted rarity 3-choice upgrades, '
+                    'coin overflow compensation, and Lv 50+ Cap Breakers.\n'
+                    '- **Coin Shop** — 16 themes, 11 canvas milestone FX, 12 backdrops (including *Astral Sky*), '
+                    '16 fonts, 16 titles, and 6 active boosts across 6 rarity tiers.\n'
+                    '- **Anti-Paste Reward Gating** — Copy/paste works normally for editing but grants 0 XP, coins, combo, or sprint credit.\n'
+                    '- **Sprints, Calendar & Analytics** — Timed and word-target sprints with ghost PBs, monthly streak calendar, '
+                    'Top 25 words with omit list, and per-word/note word targets.\n'
+                    '- **Music, Ambience & Test Mode** — Local folder playlist player, 18 curated ambience categories, '
+                    'and an isolated sandbox mode.\n'
+                ),
+                'version': 'Local Build',
+                'platform': 'Local Web App (Linux / Cross-platform)',
+                'system_requirements': 'Python 3 and a modern web browser',
+                'download_url': '',
+                'github_url': '',
+                'show_download_button': False,
+                'is_published': True,
+                'release_date': '2026-12-19',
+                'meta_description': 'Interactive Writer — a zero-dependency local dark-theme writing app with tactile sounds, XP, perks, sprints, and analytics.',
+            },
+        },
     ]
 
     for entry in projects:
