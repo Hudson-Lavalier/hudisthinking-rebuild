@@ -244,6 +244,33 @@ def seed():
                 'meta_description': 'Custom Arch Linux Hyprland & Quickshell monochrome wallpapers, startup/login screens, and utilities.',
             },
         },
+        {
+            'slug': 'argument-board-app',
+            'defaults': {
+                'title': "The Detective's Belief Board",
+                'project_type': cat_archives,
+                'tagline': 'An interactive argument and belief visualization corkboard app for mapping philosophical claims and connections.',
+                'description': (
+                    "**The Detective's Belief Board** (Argument Board App) is an interactive web application "
+                    'for visualizing arguments, claims, and belief networks on a digital corkboard.\n\n'
+                    '### Overview\n'
+                    '- **Immersive Corkboard Interface** — Textured corkboard canvas with auto-fading, hover-activated '
+                    'collapsible toolbars for full visual immersion.\n'
+                    '- **Argument Mapping** — Organize philosophical propositions, supporting premises, and relationships '
+                    'with shareable/exportable board data (JSON).\n'
+                    '- **Built With** — React, TypeScript, Vite, Tailwind CSS, and `lz-string` compression.\n'
+                ),
+                'version': '0.1.0',
+                'platform': 'Web Browser',
+                'system_requirements': 'Modern web browser',
+                'download_url': '',
+                'github_url': '',
+                'show_download_button': False,
+                'is_published': True,
+                'release_date': '2026-10-30',
+                'meta_description': "The Detective's Belief Board — interactive argument and belief visualization app.",
+            },
+        },
     ]
 
     for entry in projects:
