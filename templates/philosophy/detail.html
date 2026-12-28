@@ -52,6 +52,18 @@
     {% endif %}
   </header>
 
+  {% if argument.slug == 'architectural-establishism-a-take-on-predeterminism' %}
+  <section style="margin: 1.75rem 0 2rem; padding: 1.35rem 1.5rem; background: var(--bg-surface); border: 1px solid var(--border-strong); border-left: 3px solid #ffffff;">
+    <h2 style="font-size: 0.95rem; letter-spacing: 0.1em; text-transform: uppercase; color: #ffffff; margin: 0 0 0.6rem;">How This Relates to Architectural Determinism</h2>
+    <p style="margin: 0 0 0.65rem; color: var(--text-secondary); font-size: 0.96rem; line-height: 1.65;">
+      Readers searching for <strong>architectural determinism</strong> usually encounter the term in urban design and psychology &mdash; the idea that built environments shape human behavior. In this essay, <strong>Architectural Establishism</strong> applies a parallel structural logic to <em>metaphysics and predeterminism</em>: instead of asking how physical buildings steer conduct, it asks whether the total architecture of reality &mdash; its initial design, conditions, and causal structure &mdash; establishes an agent&rsquo;s choices before the agent acts.
+    </p>
+    <p style="margin: 0; color: var(--text-muted); font-size: 0.88rem; line-height: 1.55;">
+      In short: environmental architectural determinism studies how physical space constrains behavior; philosophical architectural determinism (<em>Architectural Establishism</em>) formalizes how a creator&rsquo;s or universe&rsquo;s underlying architecture predetermines outcomes.
+    </p>
+  </section>
+  {% endif %}
+
   <div class="markdown-prose">
     {{ argument.content|markdown }}
   </div>

@@ -106,30 +106,36 @@ def seed_seo():
         defaults = {k: v for k, v in data.items() if k != 'path'}
         PageSEOOverride.objects.get_or_create(path=path, defaults=defaults)
 
-    # 3. Default focus keywords & priority tuning for seeded arguments (only if blank)
-    arg_keywords = {
-        'the-argument-from-spiritual-non-convergence': (
-            'spiritual non-convergence',
-            'A formal philosophical argument from spiritual non-convergence examining conflicting religious experiences and epistemic justification.',
-        ),
-        'why-god-is-ultimately-responsible-for-sins-occurrence': (
-            'responsibility for sin',
-            'An analytical argument examining divine omniscience, sovereignty, and why God is ultimately responsible for sin occurring.',
-        ),
-        'architectural-establishism-a-take-on-predeterminism': (
-            'predeterminism',
-            'Architectural Establishism explores predeterminism, structural causality, and human agency within a formal philosophical framework.',
-        ),
+    # 3. Default focus keywords & priority tuning for seeded arguments
+    arg_defaults = {
+        'the-argument-from-spiritual-non-convergence': {
+            'focus_keyword': 'spiritual non-convergence',
+            'seo_title': 'The Argument from Spiritual Non-Convergence',
+            'meta_description': 'A formal philosophical argument from spiritual non-convergence examining conflicting religious experiences and epistemic justification.',
+        },
+        'why-god-is-ultimately-responsible-for-sins-occurrence': {
+            'focus_keyword': 'responsibility for sin',
+            'seo_title': 'Why God Is Ultimately Responsible for Sin’s Occurrence',
+            'meta_description': 'An analytical argument examining divine omniscience, sovereignty, and why God is ultimately responsible for sin occurring.',
+        },
+        'architectural-establishism-a-take-on-predeterminism': {
+            'focus_keyword': 'architectural determinism',
+            'seo_title': 'Architectural Determinism & Establishism on Predeterminism',
+            'meta_description': 'How Architectural Establishism relates to architectural determinism — a formal philosophical framework examining predeterminism, agency, and structural design.',
+        },
     }
-    for slug, (kw, desc) in arg_keywords.items():
+    for slug, cfg in arg_defaults.items():
         arg = Argument.objects.filter(slug=slug).first()
         if arg:
             dirty = False
-            if not arg.focus_keyword:
-                arg.focus_keyword = kw
+            if not arg.focus_keyword or (slug == 'architectural-establishism-a-take-on-predeterminism' and arg.focus_keyword == 'predeterminism'):
+                arg.focus_keyword = cfg['focus_keyword']
                 dirty = True
-            if not arg.meta_description:
-                arg.meta_description = desc[:160]
+            if not arg.seo_title:
+                arg.seo_title = cfg['seo_title'][:70]
+                dirty = True
+            if not arg.meta_description or slug == 'architectural-establishism-a-take-on-predeterminism':
+                arg.meta_description = cfg['meta_description'][:160]
                 dirty = True
             if arg.sitemap_priority == Decimal('0.7'):
                 arg.sitemap_priority = Decimal('0.8')
@@ -150,7 +156,7 @@ def seed_seo():
         'argument-board-app': 'argument mapping board',
         'interactive-writer': 'gamified markdown writing app',
         'desktop-buddy-companion': 'desktop buddy companion',
-        'terminal-trader-game': 'terminal trader game',
+        'terminal-trader-game': 'indie stock trading game',
     }
     for slug, kw in proj_keywords.items():
         proj = Project.objects.filter(slug=slug).first()

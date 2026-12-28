@@ -305,19 +305,21 @@ def seed():
         {
             'slug': 'terminal-trader-game',
             'title': 'Terminal Trader',
-            'seo_title': 'Terminal Trader — Offline Financial Simulation Game',
+            'seo_title': 'Terminal Trader — Indie Stock Trading Game (Offline Sim)',
             'project_type': cat_games,
-            'tagline': 'Offline terminal-inspired financial empire simulator with stocks, bonds, real estate, EZ-Biz management, and 100 achievements.',
+            'tagline': 'An offline indie stock trading game and financial empire simulator with dividends, bonds, real estate, EZ-Biz management, and 100 achievements.',
             'version': '1.0.6',
             'platform': 'Web / Android (Offline)',
             'system_requirements': 'Modern browser or Android device (offline local saves, no account required)',
             'release_date': '2026-08-17',
-            'focus_keyword': 'terminal trader',
-            'meta_description': 'Terminal Trader is an offline financial simulation game with stocks, dividends, bonds, EZ-Biz businesses, real estate, and 100 achievements up to $1 quadrillion.',
+            'focus_keyword': 'indie stock trading game',
+            'meta_description': 'Terminal Trader is an offline indie stock trading game and CRT financial simulator with stocks, dividends, bonds, businesses, real estate, and 100 achievements.',
             'description': (
-                '**Terminal Trader** is an offline, terminal-styled financial empire simulation game built around '
-                'deep market progression, zero advertising, and no account requirements. Every save stays locally '
-                'on your device as you climb from `$100` to `$1 quadrillion` in peak net worth.\n\n'
+                '**Terminal Trader** is an offline **indie stock trading game** and terminal-styled financial empire '
+                'simulator built around deep market progression, zero advertising, and no account requirements. If you '
+                'want a focused **stock trading game** where every save stays locally on your device, you climb from '
+                '`$100` to `$1 quadrillion` in peak net worth through disciplined trading, income investing, and '
+                'business expansion.\n\n'
                 '### Core Systems & Gameplay\n'
                 '- **Stocks, Dividends & Bonds** — Trade equities, collect dividend income, manage fixed-income sovereign '
                 'and corporate bond positions (from AAA Tellar Notes to high-yield recovery bonds), and react to evolving '
