@@ -308,7 +308,7 @@ def seed():
             'seo_title': 'Terminal Trader — Offline Financial Simulation Game',
             'project_type': cat_games,
             'tagline': 'Offline terminal-inspired financial empire simulator with stocks, bonds, real estate, EZ-Biz management, and 100 achievements.',
-            'version': '1.0.4',
+            'version': '1.0.6',
             'platform': 'Web / Android (Offline)',
             'system_requirements': 'Modern browser or Android device (offline local saves, no account required)',
             'release_date': '2026-08-17',
@@ -319,16 +319,27 @@ def seed():
                 'deep market progression, zero advertising, and no account requirements. Every save stays locally '
                 'on your device as you climb from `$100` to `$1 quadrillion` in peak net worth.\n\n'
                 '### Core Systems & Gameplay\n'
-                '- **Stocks, Dividends & Bonds** — Trade equities, collect dividend income, manage fixed-income bond positions, '
-                'and react to evolving market conditions and in-game news alerts.\n'
+                '- **Stocks, Dividends & Bonds** — Trade equities, collect dividend income, manage fixed-income sovereign '
+                'and corporate bond positions (from AAA Tellar Notes to high-yield recovery bonds), and react to evolving '
+                'market conditions and news alerts.\n\n'
+                '![Terminal Trader Bond Market panel](/static/images/projects/terminal-trader-bonds.png)\n\n'
+                '![Terminal Trader 100-tick Market Report](/static/images/projects/terminal-trader-report.png)\n\n'
                 '- **EZ-Biz Business Management (v5.0 Expansion in Source)** — Built directly inside the bottom `BUSINESS` section: '
-                'evaluate business market offers, operate owned portfolios across **Retail Store**, **Fast Food**, **Manufacturing**, '
+                'evaluate live market offers, operate owned portfolios across **Retail Store**, **Fast Food**, **Manufacturing**, '
                 'and **Boltex Shipping**, hire **managers with distinct traits**, handle supplies, equipment, and incidents, '
-                'and scale ownership caps from 1 business up to a hard cap of **15 businesses**.\n'
-                '- **Real Estate & Estate Tracking** — Build long-term property holdings alongside liquid market portfolios '
-                'through a dedicated `estate.js` subsystem.\n'
-                '- **Team, Inbox & News Feed** — Coordinate analysts, managers, and operational updates through integrated '
-                'inbox messages and live event alerts.\n'
+                'and scale ownership caps from 1 business up to a hard cap of **15 businesses**.\n\n'
+                '![EZ-Biz Business Development Terminal](/static/images/projects/terminal-trader-ezbiz.png)\n\n'
+                '- **Real Estate & Sector Map** — Invest across the **Chickenten United Sectors** (*West Reach*, *Gulf Reach*, '
+                '*Crestfall*, *Cluckholm*, and *Cape Peck*) via a dedicated `estate.js` subsystem.\n\n'
+                '![Chickenten United Sectors interactive map](/static/images/projects/terminal-trader-map.png)\n\n'
+                '- **Analyst Division & Team Roster** — Hire junior-to-senior analysts for directional stock projections, '
+                'manage contractors and specialists (*raise requests*, *morale*, *active projects*), and track updates through '
+                'the inbox and news feed.\n\n'
+                '![Terminal Trader Analyst Division stock projections](/static/images/projects/terminal-trader-analyst.png)\n\n'
+                '![Terminal Trader Team and Contractors roster](/static/images/projects/terminal-trader-team.png)\n\n'
+                '- **Chicken Mascot & Minigame** — Complete with the animated terminal chicken mascot and built-in side minigame.\n\n'
+                '![Terminal Trader sleeping chicken mascot](/static/images/projects/terminal-trader-chicken.png)\n\n'
+                '![Terminal Trader chicken minigame](/static/images/projects/terminal-trader-minigame.png)\n\n'
                 '- **100 Achievements (15 Secret)** — Independent achievement state ledger reading real gameplay snapshots across '
                 '10 categories:\n'
                 '  - Stocks & trading (13), Dividends (8), Bonds (8), Businesses (14), Real estate (14)\n'
@@ -344,8 +355,7 @@ def seed():
                 '- **Responsive Design** — Dedicated `mobile-responsive.css` and UI token layer (`ui-tokens.css`) audited for phone and desktop viewports.\n'
                 '- **Audio & Polish** — Embedded `.ogg` soundtrack cues and custom icon branding.\n\n'
                 '### Current Status\n'
-                'Version `1.0.4` is the current baseline with the `v5.0 EZ-Biz` business management subsystem actively developed in source. '
-                'Public binary downloads will be linked here once packaged releases are published.\n'
+                'Version `1.0.6` is shown live above, with the `v5.0 EZ-Biz` business management subsystem actively developed in source.\n'
             ),
         },
         {

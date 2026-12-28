@@ -115,3 +115,32 @@ class ProjectPagesTests(TestCase):
         self.assertContains(resp, '/projects/ant-game/')
         related_part = resp.content.decode('utf-8').split('Related Projects')[1]
         self.assertNotIn('href="/projects/argument-board-app/"', related_part)
+
+    def test_project_access_callout_uses_matching_noun(self):
+        game_resp = self.client.get(self.p2.get_absolute_url(), HTTP_HOST='hudisthinking.com')
+        self.assertContains(game_resp, 'Want access to this game? Contact me at')
+        self.assertContains(game_resp, 'support@hudisthinking.com')
+
+        tool_cat = ProjectCategory.objects.create(name='Desktop Tools', slug='desktop-tools')
+        tool = Project.objects.create(
+            title='Interactive Writer Test',
+            slug='interactive-writer-test',
+            project_type=tool_cat,
+            tagline='Writing app.',
+            description='Body text.',
+            is_published=True,
+        )
+        tool_resp = self.client.get(tool.get_absolute_url(), HTTP_HOST='hudisthinking.com')
+        self.assertContains(tool_resp, 'Want access to this tool? Contact me at')
+
+        fan = Project.objects.create(
+            title='Arch Monochrome Shell',
+            slug='arch-monochrome-shell',
+            project_type=tool_cat,
+            tagline='Fan setup.',
+            description='Body text.',
+            is_published=True,
+        )
+        fan_resp = self.client.get(fan.get_absolute_url(), HTTP_HOST='hudisthinking.com')
+        self.assertContains(fan_resp, 'Questions, credit updates, or takedown requests?')
+        self.assertNotContains(fan_resp, 'Want access to this')

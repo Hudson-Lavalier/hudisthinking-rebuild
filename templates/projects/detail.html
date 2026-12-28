@@ -93,6 +93,29 @@
   </div>
   {% endif %}
 
+  <!-- Access / Contact Callout -->
+  <section style="margin-top: 2.5rem; padding: 1.65rem 1.75rem; background: var(--bg-surface); border: 1px solid var(--border-strong); display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; flex-wrap: wrap;">
+    {% if is_fan_project %}
+      <div>
+        <div style="font-family: monospace; font-size: 0.72rem; letter-spacing: 0.14em; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.35rem;">[Fan Project &bull; Non-Commercial]</div>
+        <p style="margin: 0; color: var(--text-secondary); font-size: 0.98rem; line-height: 1.55;">
+          Questions, credit updates, or takedown requests? Contact me at
+          <a href="mailto:support@hudisthinking.com?subject={{ project.title|urlencode }}" style="color: #ffffff; text-decoration: underline; text-underline-offset: 3px;">support@hudisthinking.com</a>.
+        </p>
+      </div>
+      <a href="mailto:support@hudisthinking.com?subject={{ project.title|urlencode }}" class="btn-secondary" style="white-space: nowrap;">Email Support &rarr;</a>
+    {% else %}
+      <div>
+        <div style="font-family: monospace; font-size: 0.72rem; letter-spacing: 0.14em; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.35rem;">[Project Access]</div>
+        <p style="margin: 0; color: var(--text-secondary); font-size: 1rem; line-height: 1.55;">
+          Want access to this {{ project_access_noun }}? Contact me at
+          <a href="mailto:support@hudisthinking.com?subject=Access%20Request%3A%20{{ project.title|urlencode }}" style="color: #ffffff; text-decoration: underline; text-underline-offset: 3px;">support@hudisthinking.com</a>.
+        </p>
+      </div>
+      <a href="mailto:support@hudisthinking.com?subject=Access%20Request%3A%20{{ project.title|urlencode }}" class="btn-download" data-magnetic style="white-space: nowrap; padding: 0.55rem 1.25rem; font-size: 0.8rem;">Request Access &rarr;</a>
+    {% endif %}
+  </section>
+
   {% if related_projects %}
   <section style="margin-top: 3.5rem; padding-top: 2rem; border-top: 1px solid var(--border-subtle);">
     <div class="section-header" style="margin-bottom: 1.25rem;">

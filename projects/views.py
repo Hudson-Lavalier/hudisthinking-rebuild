@@ -111,8 +111,21 @@ def project_detail(request, slug):
     else:
         related_projects = same_cat
 
+    cat_slug = project.project_type.slug if project.project_type else ''
+    noun_map = {
+        'games': 'game',
+        'desktop-tools': 'tool',
+        'web-archives': 'tool',
+        'novels-writing': 'novel',
+        'series': 'series',
+    }
+    project_access_noun = noun_map.get(cat_slug, 'project')
+    is_fan_project = project.slug == 'arch-monochrome-shell'
+
     return render(request, 'projects/detail.html', {
         'project': project,
+        'project_access_noun': project_access_noun,
+        'is_fan_project': is_fan_project,
         'static_cover_url': static_cover_url,
         'related_projects': related_projects,
         'seo': seo,
