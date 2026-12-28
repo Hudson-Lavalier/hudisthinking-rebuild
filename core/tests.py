@@ -124,3 +124,24 @@ class MetaEditabilityTests(TestCase):
         # Semantic fallback link stays in HTML for SEO
         self.assertContains(resp, '/philosophy/published-web-essay/')
 
+    def test_about_page_seed_and_preserves_custom_edits(self):
+        from core.models import AboutPage
+        import seed_about
+
+        seed_about.seed_about()
+        resp = self.client.get(reverse('core:about'))
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'Hudson Amaral')
+        self.assertContains(resp, 'Alan Gewirth')
+        self.assertContains(resp, 'Christine Korsgaard')
+        self.assertContains(resp, 'support@hudisthinking.com')
+        self.assertNotContains(resp, '[Content placeholder')
+
+        # Custom edits in Django Admin should not be overwritten by re-seeding
+        about_obj = AboutPage.get_solo()
+        about_obj.content = 'Custom admin override content.'
+        about_obj.save()
+        seed_about.seed_about()
+        about_obj.refresh_from_db()
+        self.assertEqual(about_obj.content, 'Custom admin override content.')
+

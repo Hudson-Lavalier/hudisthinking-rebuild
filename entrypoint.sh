@@ -5,6 +5,7 @@ set -e
 python manage.py migrate --noinput
 python seed_projects.py
 python seed_legal_pages.py
+python seed_about.py
 python seed_seo.py
 python ensure_admin.py
 

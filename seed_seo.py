@@ -94,9 +94,9 @@ def seed_seo():
         {
             'path': '/about/',
             'label': 'About',
-            'seo_title': 'About HudIsThinking LLC',
-            'meta_description': 'Learn about HudIsThinking LLC — independent philosophical inquiry, structured debate tooling, and minimalist software development.',
-            'focus_keyword': 'HudIsThinking LLC',
+            'seo_title': 'About Hudson Amaral | HudIsThinking',
+            'meta_description': "I'm Hudson Amaral — independent philosophical writer, software and game developer, and founder of HudIsThinking LLC.",
+            'focus_keyword': 'Hudson Amaral',
             'sitemap_priority': Decimal('0.6'),
             'sitemap_changefreq': 'monthly',
         },

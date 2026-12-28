@@ -24,6 +24,7 @@ RUN python manage.py collectstatic --noinput && \
     python seed_verbatim_articles.py && \
     python seed_projects.py && \
     python seed_legal_pages.py && \
+    python seed_about.py && \
     python seed_seo.py && \
     python ensure_admin.py
 
