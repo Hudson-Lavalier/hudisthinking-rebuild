@@ -120,6 +120,7 @@ class ProjectPagesTests(TestCase):
         game_resp = self.client.get(self.p2.get_absolute_url(), HTTP_HOST='hudisthinking.com')
         self.assertContains(game_resp, 'Want access to this game? Contact me at')
         self.assertContains(game_resp, 'support@hudisthinking.com')
+        self.assertContains(game_resp, 'Do not redistribute, share, modify, remix, or use commercially')
 
         tool_cat = ProjectCategory.objects.create(name='Desktop Tools', slug='desktop-tools')
         tool = Project.objects.create(
@@ -144,3 +145,4 @@ class ProjectPagesTests(TestCase):
         fan_resp = self.client.get(fan.get_absolute_url(), HTTP_HOST='hudisthinking.com')
         self.assertContains(fan_resp, 'Questions, credit updates, or takedown requests?')
         self.assertNotContains(fan_resp, 'Want access to this')
+        self.assertNotContains(fan_resp, 'Do not redistribute, share, modify, remix, or use commercially')

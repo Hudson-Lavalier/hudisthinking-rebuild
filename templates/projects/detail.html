@@ -106,10 +106,13 @@
       <a href="mailto:support@hudisthinking.com?subject={{ project.title|urlencode }}" class="btn-secondary" style="white-space: nowrap;">Email Support &rarr;</a>
     {% else %}
       <div>
-        <div style="font-family: monospace; font-size: 0.72rem; letter-spacing: 0.14em; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.35rem;">[Project Access]</div>
-        <p style="margin: 0; color: var(--text-secondary); font-size: 1rem; line-height: 1.55;">
+        <div style="font-family: monospace; font-size: 0.72rem; letter-spacing: 0.14em; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.35rem;">[Project Access &bull; All Rights Reserved]</div>
+        <p style="margin: 0 0 0.55rem; color: var(--text-secondary); font-size: 1rem; line-height: 1.55;">
           Want access to this {{ project_access_noun }}? Contact me at
           <a href="mailto:support@hudisthinking.com?subject=Access%20Request%3A%20{{ project.title|urlencode }}" style="color: #ffffff; text-decoration: underline; text-underline-offset: 3px;">support@hudisthinking.com</a>.
+        </p>
+        <p style="margin: 0; color: var(--text-muted); font-size: 0.78rem; line-height: 1.5;">
+          &copy; {% if project.release_date %}{{ project.release_date|date:"Y" }}{% else %}{% now "Y" %}{% endif %} Hudson J. Amaral / HudIsThinking LLC. All rights reserved. Do not redistribute, share, modify, remix, or use commercially without prior written permission.
         </p>
       </div>
       <a href="mailto:support@hudisthinking.com?subject=Access%20Request%3A%20{{ project.title|urlencode }}" class="btn-download" data-magnetic style="white-space: nowrap; padding: 0.55rem 1.25rem; font-size: 0.8rem;">Request Access &rarr;</a>
