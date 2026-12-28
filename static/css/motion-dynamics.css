@@ -62,9 +62,27 @@
   z-index: 1;
 }
 
+.site-nav .dyn-pill-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2.1rem;
+  flex-wrap: nowrap;
+}
+
+.site-nav .nav-link {
+  padding: 0.35rem 0.65rem;
+  border-bottom: 1px solid transparent;
+}
+
+.site-nav .nav-link.active {
+  border-bottom-color: transparent;
+}
+
 .site-nav .dyn-pill-indicator {
-  background: rgba(255, 255, 255, 0.09);
-  border-color: rgba(255, 255, 255, 0.38);
+  background: rgba(255, 255, 255, 0.07);
+  border: none;
+  border-bottom: 2px solid #ffffff;
+  border-radius: 2px 2px 0 0;
 }
 
 /* ---------------- 5. Skeleton Handoff (Swup >100ms) ---------------- */
@@ -283,11 +301,11 @@
   display: none;
   position: relative;
   width: 100%;
-  height: clamp(500px, 68vh, 720px);
+  height: max(680px, calc(100vh - 165px));
   border: 1px solid var(--border-subtle);
-  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.03) 0%, rgba(0, 0, 0, 0.92) 70%);
+  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.025) 0%, rgba(0, 0, 0, 0.94) 72%);
   overflow: hidden;
-  margin-bottom: 2.75rem;
+  margin-bottom: 3rem;
 }
 
 .home-web-canvas {
@@ -527,7 +545,11 @@
   }
 
   .container.home-wide-host {
-    max-width: 1180px;
+    max-width: min(1600px, calc(100vw - 2.5rem));
+  }
+
+  main.site-content:has(#home-web-shell) {
+    padding-top: 1.5rem;
   }
 }
 

@@ -76,18 +76,26 @@
     const filterBtns = shell.querySelectorAll('.home-web-filter-btn');
     const recenterBtn = document.getElementById('hit-web-recenter');
 
-    // Deep-copy nodes & seed deterministic radial initial layout
+    // Deep-copy nodes & seed wide organic initial layout (avoids central clump)
     const nodes = rawData.nodes.map((n, idx) => {
-      const angle = (idx / Math.max(1, rawData.nodes.length)) * Math.PI * 2;
-      const dist = n.kind === 'root' ? 0 : n.kind === 'hub' ? 145 : n.kind === 'category' ? 210 : n.kind === 'tag' ? 265 : 230 + (idx % 3) * 32;
+      const goldenAngle = idx * 2.399963229728653; // Golden angle spiral for even spread
+      const baseDist =
+        n.kind === 'root' ? 0
+        : n.kind === 'hub' ? 235
+        : n.kind === 'category' ? 375
+        : n.kind === 'tag' ? 495
+        : 340 + (idx % 4) * 58;
       return Object.assign({}, n, {
-        x: Math.cos(angle) * dist,
-        y: Math.sin(angle) * dist,
+        x: Math.cos(goldenAngle) * baseDist * 1.28,
+        y: Math.sin(goldenAngle) * baseDist * 0.88,
         vx: 0,
         vy: 0,
         fx: null,
         fy: null,
         alpha: 1,
+        phaseX: Math.random() * Math.PI * 2,
+        phaseY: Math.random() * Math.PI * 2,
+        driftSpeed: 0.00028 + Math.random() * 0.00032,
       });
     });
 
@@ -181,44 +189,69 @@
       return best;
     }
 
-    function stepPhysics() {
-      const REPULSION = 2400;
-      const SPRING_K = 0.018;
-      const CENTER_K = 0.0045;
-      const DAMPING = 0.84;
+    function stepPhysics(time = 0, gentleFloat = true) {
+      const REPULSION = 11500;
+      const SPRING_K = 0.0052;
+      const CENTER_K = 0.00052;
+      const DAMPING = 0.90;
 
-      // Pairwise repulsion
+      // 1. Wide pairwise repulsion + horizontal label-clearance cushion
       for (let i = 0; i < nodes.length; i++) {
         const a = nodes[i];
         for (let j = i + 1; j < nodes.length; j++) {
           const b = nodes[j];
+          // Treat x as slightly closer so wide horizontal text labels spread cleanly
           let dx = b.x - a.x;
           let dy = b.y - a.y;
-          let distSq = dx * dx + dy * dy + 16;
-          if (distSq > 260000) continue;
-          const force = REPULSION / distSq;
+          if (dx === 0 && dy === 0) {
+            dx = (Math.random() - 0.5) * 4;
+            dy = (Math.random() - 0.5) * 4;
+          }
+          const distSq = dx * dx + dy * dy + 64;
           const dist = Math.sqrt(distSq);
-          const fx = (dx / dist) * force;
-          const fy = (dy / dist) * force;
-          a.vx -= fx;
-          a.vy -= fy;
-          b.vx += fx;
-          b.vy += fy;
+
+          // Long-range soft repulsion
+          if (distSq < 900000) {
+            const force = REPULSION / distSq;
+            const fx = (dx / dist) * force;
+            const fy = (dy / dist) * force;
+            a.vx -= fx;
+            a.vy -= fy;
+            b.vx += fx;
+            b.vy += fy;
+          }
+
+          // Extra soft cushion so nodes & labels never pile on top of each other
+          const minGap =
+            (a.kind === 'hub' || a.kind === 'root' || b.kind === 'hub' || b.kind === 'root')
+              ? 135
+              : (a.kind === 'tag' || b.kind === 'tag')
+                ? 96
+                : 118;
+          if (dist < minGap) {
+            const push = (minGap - dist) * 0.032;
+            const px = (dx / dist) * push * 1.18;
+            const py = (dy / dist) * push;
+            a.vx -= px;
+            a.vy -= py;
+            b.vx += px;
+            b.vy += py;
+          }
         }
       }
 
-      // Spring attraction along edges
+      // 2. Loose, natural spring edges (not stiff!)
       for (const e of edges) {
         const dx = e.target.x - e.source.x;
         const dy = e.target.y - e.source.y;
         const dist = Math.hypot(dx, dy) || 1;
         const targetLen =
           e.source.kind === 'root' || e.target.kind === 'root'
-            ? 145
+            ? 245
             : e.source.kind === 'hub' || e.target.kind === 'hub'
-              ? 125
-              : 96;
-        const f = (dist - targetLen) * SPRING_K * e.weight;
+              ? 215
+              : 175;
+        const f = (dist - targetLen) * SPRING_K * (0.65 + e.weight * 0.35);
         const fx = (dx / dist) * f;
         const fy = (dy / dist) * f;
         e.source.vx += fx;
@@ -227,7 +260,7 @@
         e.target.vy -= fy;
       }
 
-      // Center gravity + integrate
+      // 3. Very subtle centering gravity + organic floating current
       for (const n of nodes) {
         if (n.fx !== null && n.fy !== null) {
           n.x = n.fx;
@@ -236,14 +269,37 @@
           n.vy = 0;
           continue;
         }
-        const pull = n.kind === 'root' ? 0.06 : CENTER_K;
+        const pull = n.kind === 'root' ? 0.0085 : CENTER_K;
         n.vx += -n.x * pull;
         n.vy += -n.y * pull;
+
+        // Subtle organic weightless drift so the web breathes instead of locking solid
+        if (gentleFloat && !prefersReduced && time > 0) {
+          n.vx += Math.cos(time * n.driftSpeed + n.phaseX) * 0.018;
+          n.vy += Math.sin(time * n.driftSpeed * 0.85 + n.phaseY) * 0.018;
+        }
+
         n.vx *= DAMPING;
         n.vy *= DAMPING;
-        n.x += Math.max(-8, Math.min(8, n.vx));
-        n.y += Math.max(-8, Math.min(8, n.vy));
+        n.x += Math.max(-5.5, Math.min(5.5, n.vx));
+        n.y += Math.max(-5.5, Math.min(5.5, n.vy));
       }
+    }
+
+    function autoFitCamera() {
+      if (!width || !height || !nodes.length) return;
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (const n of nodes) {
+        if (n.x < minX) minX = n.x;
+        if (n.x > maxX) maxX = n.x;
+        if (n.y < minY) minY = n.y;
+        if (n.y > maxY) maxY = n.y;
+      }
+      const spanX = Math.max(1, (maxX - minX) + 210);
+      const spanY = Math.max(1, (maxY - minY) + 160);
+      camX = (minX + maxX) / 2;
+      camY = (minY + maxY) / 2;
+      zoom = Math.max(0.58, Math.min(1.08, Math.min(width / spanX, height / spanY)));
     }
 
     function draw(time) {
@@ -340,27 +396,31 @@
           ctx.stroke();
         }
 
-        // Label
+        // Label with subtle dark pill backing so edges stay readable underneath
         const showLabel =
           n.kind === 'root' ||
           n.kind === 'hub' ||
           isFocus ||
           isMatched ||
           n.alpha > 0.65 ||
-          zoom > 1.15;
+          zoom > 1.05;
         if (showLabel) {
           const shortLabel =
-            n.label.length > 26 && !isFocus ? n.label.slice(0, 24) + '…' : n.label;
+            n.label.length > 24 && !isFocus ? n.label.slice(0, 22) + '…' : n.label;
           ctx.font =
             n.kind === 'root'
-              ? '700 13px monospace'
+              ? '700 13.5px monospace'
               : n.kind === 'hub'
                 ? '700 11.5px monospace'
                 : '10.5px monospace';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'top';
+          const textW = ctx.measureText(shortLabel).width;
+          const labelY = p.y + r + 8;
+          ctx.fillStyle = `rgba(0,0,0,${0.74 * n.alpha})`;
+          ctx.fillRect(p.x - textW / 2 - 4, labelY - 2, textW + 8, 15);
           ctx.fillStyle = `rgba(${isFocus || n.kind === 'root' ? '255,255,255' : '212,212,212'},${Math.min(1, n.alpha * 1.1)})`;
-          ctx.fillText(shortLabel, p.x, p.y + r + 7);
+          ctx.fillText(shortLabel, p.x, labelY);
         }
       }
     }
@@ -449,15 +509,16 @@
       }
     }
 
-    // Warm up layout deterministically so it looks great on frame 1
+    // Warm up layout deterministically so nodes are cleanly spaced on frame 1
     resize();
-    for (let i = 0; i < 110; i++) stepPhysics();
+    for (let i = 0; i < 180; i++) stepPhysics(0, false);
+    autoFitCamera();
     draw(0);
 
     function loop(time) {
       if (disposed) return;
       if (mode === 'web') {
-        stepPhysics();
+        stepPhysics(time, true);
         draw(time);
       }
       rafId = requestAnimationFrame(loop);
@@ -548,7 +609,7 @@
         if (searchWrap) searchWrap.classList.add('is-open');
         if (searchInput) searchInput.focus();
       } else if ((e.key === 'r' || e.key === 'R') && document.activeElement !== searchInput && e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {
-        camX = 0; camY = 0; zoom = 1;
+        autoFitCamera();
         closePopover();
         if (prefersReduced) draw(0);
       }
@@ -566,7 +627,7 @@
 
     if (recenterBtn) {
       recenterBtn.addEventListener('click', () => {
-        camX = 0; camY = 0; zoom = 1;
+        autoFitCamera();
         if (window.HITMotion) window.HITMotion.triggerSquash(recenterBtn);
         if (prefersReduced) draw(0);
       });
