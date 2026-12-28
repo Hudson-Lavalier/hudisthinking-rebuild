@@ -30,7 +30,7 @@
 </div>
 
 <!-- Dynamic Category Filters -->
-<div class="filter-bar">
+<div class="filter-bar dyn-pill-group">
   <a href="{% url 'projects:list' %}{% if search_query %}?q={{ search_query }}{% endif %}" class="filter-btn {% if not current_type %}active{% endif %}">All Projects</a>
   {% for cat in project_types %}
     <span class="hit-live-wrap">

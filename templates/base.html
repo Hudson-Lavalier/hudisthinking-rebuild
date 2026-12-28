@@ -14,6 +14,7 @@
 
   <!-- Monochromatic Dark Theme & Typography -->
   <link rel="stylesheet" href="{% static 'css/gothic-theme.css' %}">
+  <link rel="stylesheet" href="{% static 'css/motion-dynamics.css' %}">
   {% if request.user.is_authenticated and request.user.is_staff %}
   <link rel="stylesheet" href="{% static 'css/live-drawer.css' %}">
   {% endif %}
@@ -59,6 +60,7 @@
       </a>
 
       <nav class="site-nav">
+        <div class="dyn-pill-group">
         {% if header_nav_items %}
           {% for item in header_nav_items %}
             <a href="{{ item.url }}" class="nav-link" {% if item.open_in_new_tab %}target="_blank" rel="noopener"{% endif %}>{{ item.label }}</a>
@@ -69,6 +71,7 @@
           <a href="{% url 'core:connect' %}" class="nav-link {% if request.resolver_match.url_name == 'connect' %}active{% endif %}">About Connect</a>
           <a href="{% url 'core:about' %}" class="nav-link {% if request.resolver_match.url_name == 'about' %}active{% endif %}">About</a>
         {% endif %}
+        </div>
         <a href="https://connect.hudisthinking.com/" target="_blank" rel="noopener noreferrer" class="btn-header-connect" title="Visit HudIsThinking Connect">[CONNECT &rarr;]</a>
       </nav>
     </div>
@@ -110,8 +113,10 @@
   <script src="{% static 'js/wisps.js' %}"></script>
   {% endif %}
 
-  <!-- Swup PJAX Engine & Black Hole Void Transition -->
+  <!-- Swup PJAX Engine, Motion Dynamics & Homepage Knowledge Web -->
   <script src="{% static 'js/swup.min.js' %}"></script>
+  <script src="{% static 'js/motion-dynamics.js' %}"></script>
+  <script src="{% static 'js/knowledge-web.js' %}"></script>
   <script src="{% static 'js/void-transition.js' %}"></script>
 
   {% if request.user.is_authenticated and request.user.is_staff %}

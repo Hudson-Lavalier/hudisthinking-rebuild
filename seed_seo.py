@@ -85,8 +85,8 @@ def seed_seo():
         {
             'path': '/connect/',
             'label': 'About Connect',
-            'seo_title': 'HudIsThinking Connect | Philosophy Publishing & Live Debates',
-            'meta_description': 'Publish philosophical treatises, schedule live structured debates, and dissect premises with peers on HudIsThinking Connect.',
+            'seo_title': 'HudIsThinking Connect | Philosophy Community & Live Debates',
+            'meta_description': 'Publish philosophy essays and formal arguments, join focused discussion rooms, and schedule moderated live debates across 16 fields. Free to join today.',
             'focus_keyword': 'philosophy debates',
             'sitemap_priority': Decimal('0.9'),
             'sitemap_changefreq': 'weekly',

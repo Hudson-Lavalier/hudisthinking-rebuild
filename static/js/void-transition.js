@@ -43,12 +43,33 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
-    // 3. Instant scroll to top on page swap
+    // 3. Re-initialize Motion Dynamics & Desktop Homepage Web
+    if (window.HITMotion && typeof window.HITMotion.init === 'function') {
+      window.HITMotion.init();
+    }
+    if (window.HITKnowledgeWeb && typeof window.HITKnowledgeWeb.mount === 'function') {
+      window.HITKnowledgeWeb.mount();
+    }
+
+    // 4. Instant scroll to top on page swap
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
+  // Show delayed skeleton & cleanly stop homepage canvas before Swup navigation
+  swup.hooks.on('visit:start', () => {
+    if (window.HITMotion && typeof window.HITMotion.showSkeletonDelayed === 'function') {
+      window.HITMotion.showSkeletonDelayed();
+    }
+    if (window.HITKnowledgeWeb && typeof window.HITKnowledgeWeb.destroy === 'function') {
+      window.HITKnowledgeWeb.destroy();
+    }
+  });
+
   // Hook into Swup page replacement
   swup.hooks.on('content:replace', () => {
+    if (window.HITMotion && typeof window.HITMotion.hideSkeleton === 'function') {
+      window.HITMotion.hideSkeleton();
+    }
     initPageFeatures();
   });
 

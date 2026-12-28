@@ -32,7 +32,7 @@ class MetaEditabilityTests(TestCase):
         response = self.client.get(reverse('core:home'))
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, "CUSTOM DB HOMEPAGE OVERRIDE")
-        self.assertContains(response, "Philosophy & Arguments")
+        self.assertContains(response, "Philosophy &amp; Arguments")
 
     def test_site_configuration_custom_css_injection(self):
         config = SiteConfiguration.get_solo()
@@ -85,4 +85,42 @@ class MetaEditabilityTests(TestCase):
         self.assertIn("Cosmological Lattice", str(item))
         self.assertIn("![Cosmological Lattice]", item.markdown_embed)
         self.assertNotEqual(item.file_size_display, "0 B")
+
+    def test_homepage_obsidian_graph_payload(self):
+        import json, re
+        from philosophy.models import Argument, PhilosophyCategory, PhilosophyTag
+        from projects.models import Project
+
+        cat = PhilosophyCategory.objects.create(name="Metaphysics", slug="metaphysics")
+        tag = PhilosophyTag.objects.create(name="Free Will", slug="free-will")
+        arg = Argument.objects.create(
+            title="Published Web Essay",
+            slug="published-web-essay",
+            category=cat,
+            thesis="Testing graph connections.",
+            content="Body text for essay.",
+            is_published=True,
+        )
+        arg.tags.add(tag)
+        Argument.objects.create(title="Hidden Draft Node", slug="hidden-draft-node", content="Secret", is_published=False)
+        Project.objects.create(title="Web Project", slug="web-project", tagline="Tag", description="Desc", is_published=True)
+
+        resp = self.client.get(reverse('core:home'))
+        self.assertEqual(resp.status_code, 200)
+        html = resp.content.decode('utf-8')
+        m = re.search(r'<script id="hit-graph-data" type="application/json">(.*?)</script>', html, re.DOTALL)
+        self.assertIsNotNone(m)
+        payload = json.loads(m.group(1))
+        node_ids = {n['id'] for n in payload['nodes']}
+        self.assertIn('root', node_ids)
+        self.assertIn('hub:philosophy', node_ids)
+        self.assertIn('hub:projects', node_ids)
+        self.assertIn('hub:connect', node_ids)
+        self.assertIn('arg:published-web-essay', node_ids)
+        self.assertIn('tag:free-will', node_ids)
+        self.assertIn('pcat:metaphysics', node_ids)
+        self.assertIn('proj:web-project', node_ids)
+        self.assertNotIn('arg:hidden-draft-node', node_ids)
+        # Semantic fallback link stays in HTML for SEO
+        self.assertContains(resp, '/philosophy/published-web-essay/')
 

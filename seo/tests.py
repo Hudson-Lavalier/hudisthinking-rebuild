@@ -208,3 +208,12 @@ class SEOSuiteTests(TestCase):
     def test_software_ld_includes_external_download_url(self):
         resp = self.client.get(self.project.get_absolute_url(), HTTP_HOST='hudisthinking.com')
         self.assertContains(resp, '"downloadUrl": "https://example.com/belief-board.zip"')
+
+    def test_connect_page_seo_schema_and_ctas(self):
+        resp = self.client.get('/connect/', HTTP_HOST='hudisthinking.com')
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'https://connect.hudisthinking.com/register')
+        self.assertContains(resp, 'Join Today')
+        self.assertContains(resp, '"@type": "WebApplication"')
+        self.assertContains(resp, '"@type": "FAQPage"')
+        self.assertContains(resp, '16 core fields of philosophy')

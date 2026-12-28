@@ -32,7 +32,7 @@
 </div>
 
 <!-- Category Filters -->
-<div class="filter-bar">
+<div class="filter-bar dyn-pill-group">
   <a href="{% url 'philosophy:list' %}{% if current_tag %}?tag={{ current_tag }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}" class="filter-btn {% if not current_category %}active{% endif %}">All Works</a>
   {% for cat in categories %}
     <span class="hit-live-wrap">

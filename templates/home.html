@@ -1,95 +1,155 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}{{ SITE_NAME }} | Personal Archive & Software{% endblock %}
-
 {% block content %}
-<section style="margin-bottom: 3.5rem;">
-  <h1 style="font-size: 2.5rem; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.8rem; color: #ffffff;">
-    {{ SITE_NAME }}
-    {% if request.user.is_staff %}
-    <button type="button" class="hit-edit-trigger" data-admin-edit="{% url 'admin:core_siteconfiguration_change' 1 %}" data-admin-title="Site Identity & Branding" title="Edit Site Config">[EDIT BRANDING ✎]</button>
-    {% endif %}
-  </h1>
-  <p style="font-size: 1.15rem; color: var(--text-secondary); max-width: 700px; line-height: 1.6;">
-    {{ SITE_DESCRIPTION }}
-  </p>
-</section>
+<div id="home-web-shell" class="home-web-shell">
 
-<!-- Recent Philosophy -->
-<section style="margin-bottom: 3.5rem;">
-  <div class="section-header">
-    <h2 class="section-title">Philosophy & Arguments</h2>
-    <a href="{% url 'philosophy:list' %}" class="section-subtitle">View All &rarr;</a>
+  <!-- Compact Header + Desktop Web/List Switch -->
+  <section class="home-web-header">
+    <div>
+      <h1 class="home-web-title">
+        {{ SITE_NAME }}
+        {% if request.user.is_staff %}
+        <button type="button" class="hit-edit-trigger" data-admin-edit="{% url 'admin:core_siteconfiguration_change' 1 %}" data-admin-title="Site Identity & Branding" title="Edit Site Config">[EDIT BRANDING ✎]</button>
+        {% endif %}
+      </h1>
+      <p class="home-web-subtitle">
+        {{ SITE_DESCRIPTION }}
+      </p>
+    </div>
+
+    <div class="home-view-switch dyn-pill-group" role="tablist" aria-label="Homepage view mode">
+      <button type="button" class="home-view-btn active" data-view="web" role="tab">Web</button>
+      <button type="button" class="home-view-btn" data-view="list" role="tab">List</button>
+    </div>
+  </section>
+
+  <!-- Interactive Obsidian Floating Knowledge Web (Desktop >= 768px only) -->
+  <section id="hit-knowledge-web" class="home-web-stage" aria-label="Interactive archive knowledge web">
+    <div class="home-web-hud-top">
+      <div class="home-web-filters dyn-pill-group" role="group" aria-label="Filter graph cluster">
+        <button type="button" class="home-web-filter-btn active" data-cluster="all">All</button>
+        <button type="button" class="home-web-filter-btn" data-cluster="philosophy">Philosophy</button>
+        <button type="button" class="home-web-filter-btn" data-cluster="projects">Projects</button>
+        <button type="button" class="home-web-filter-btn" data-cluster="ecosystem">Ecosystem</button>
+      </div>
+
+      <div class="dyn-search-expand">
+        <button type="button" class="dyn-search-toggle" aria-label="Search knowledge web">[Search]</button>
+        <input id="hit-web-search" type="text" class="dyn-search-input" placeholder="Find node or tag..." autocomplete="off">
+        <button type="button" class="dyn-search-clear" aria-label="Clear search">&times;</button>
+      </div>
+    </div>
+
+    <canvas id="hit-web-canvas" class="home-web-canvas"></canvas>
+
+    <!-- Origin-Aware Node Inspector Popover -->
+    <div id="hit-node-popover" class="hit-node-popover" aria-hidden="true" data-tilt>
+      <div class="hit-pop-top">
+        <span class="hit-pop-kind">[node]</span>
+        <button type="button" class="hit-pop-close" aria-label="Close popover">&times;</button>
+      </div>
+      <h2 class="hit-pop-title"></h2>
+      <div class="hit-pop-meta"></div>
+      <p class="hit-pop-summary"></p>
+      <div class="hit-pop-neighbors"></div>
+      <div class="hit-pop-actions">
+        <a href="/" class="hit-pop-open" data-magnetic>Open &rarr;</a>
+        <a href="https://connect.hudisthinking.com/register" target="_blank" rel="noopener noreferrer" class="btn-secondary hit-pop-ext" style="display:none;padding:0.4rem 0.7rem;font-size:0.73rem;">Join Today &rarr;</a>
+        {% if request.user.is_staff %}
+        <button type="button" class="hit-edit-trigger hit-pop-edit" data-admin-edit="/admin/" data-admin-title="Edit Node" style="display:none;">[EDIT ✎]</button>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="home-web-hud-bottom">
+      <span class="home-web-hint">Drag nodes &bull; Scroll to zoom &bull; Click to inspect &bull; / to search &bull; R to reset</span>
+      <button type="button" id="hit-web-recenter" class="home-web-recenter">[Recenter]</button>
+    </div>
+  </section>
+
+  <!-- Safe SSR Graph Data Payload -->
+  {{ graph_payload|json_script:"hit-graph-data" }}
+
+  <!-- Semantic HTML Directory (Always in DOM for SEO, primary view on Mobile & List Mode) -->
+  <div id="hit-web-list">
+    <!-- Philosophy -->
+    <section style="margin-bottom: 3.5rem;">
+      <div class="section-header">
+        <h2 class="section-title">Philosophy &amp; Arguments</h2>
+        <a href="{% url 'philosophy:list' %}" class="section-subtitle">View All &rarr;</a>
+      </div>
+
+      {% if recent_arguments %}
+        <div class="card-grid">
+          {% for arg in recent_arguments %}
+            <article class="monochrome-card">
+              <div class="card-meta">
+                <span class="tag-badge">{% if arg.category %}{{ arg.category.name }}{% else %}General{% endif %}</span>
+                <span>{{ arg.published_date|date:"F j, Y" }}</span>
+                <span>&bull;</span>
+                <span>{{ arg.estimated_read_time }}</span>
+              </div>
+              <h3 class="card-title">
+                <a href="{{ arg.get_absolute_url }}">{{ arg.title }}</a>
+                {% if request.user.is_staff %}
+                <button type="button" class="hit-edit-trigger" data-admin-edit="{% url 'admin:philosophy_argument_change' arg.pk %}" data-admin-title="Edit Argument: {{ arg.title }}" title="Edit in Live Drawer">[EDIT ✎]</button>
+                {% endif %}
+              </h3>
+              {% if arg.thesis %}
+                <p class="card-body">{{ arg.thesis }}</p>
+              {% endif %}
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="monochrome-card">
+          <p class="card-body">Archive entries currently being compiled.</p>
+        </div>
+      {% endif %}
+    </section>
+
+    <!-- Projects / Downloads -->
+    <section style="margin-bottom: 2.5rem;">
+      <div class="section-header">
+        <h2 class="section-title">Projects &amp; Software</h2>
+        <a href="{% url 'projects:list' %}" class="section-subtitle">View All &rarr;</a>
+      </div>
+
+      {% if recent_projects %}
+        <div class="card-grid">
+          {% for proj in recent_projects %}
+            <article class="monochrome-card">
+              <div class="card-meta">
+                <span class="tag-badge">{% if proj.project_type %}{{ proj.project_type.name }}{% else %}Software{% endif %}</span>
+                <span>{{ proj.platform }}</span>
+                <span>&bull;</span>
+                <span>{{ proj.version }}</span>
+              </div>
+              <h3 class="card-title">
+                <a href="{{ proj.get_absolute_url }}">{{ proj.title }}</a>
+                {% if request.user.is_staff %}
+                <button type="button" class="hit-edit-trigger" data-admin-edit="{% url 'admin:projects_project_change' proj.pk %}" data-admin-title="Edit Project: {{ proj.title }}" title="Edit in Live Drawer">[EDIT ✎]</button>
+                {% endif %}
+              </h3>
+              <p class="card-body">{{ proj.tagline }}</p>
+              {% if proj.download_file and proj.show_download_button %}
+                <div style="margin-top: 1rem;">
+                  <a href="{{ proj.get_absolute_url }}" class="btn-download" style="padding: 0.4rem 1rem; font-size: 0.8rem;">
+                    Download ({{ proj.file_size_display|default:"File" }})
+                  </a>
+                </div>
+              {% endif %}
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="monochrome-card">
+          <p class="card-body">Software releases and executable builds will appear here.</p>
+        </div>
+      {% endif %}
+    </section>
   </div>
 
-  {% if recent_arguments %}
-    <div class="card-grid">
-      {% for arg in recent_arguments %}
-        <article class="monochrome-card">
-          <div class="card-meta">
-            <span class="tag-badge">{% if arg.category %}{{ arg.category.name }}{% else %}General{% endif %}</span>
-            <span>{{ arg.published_date|date:"F j, Y" }}</span>
-            <span>&bull;</span>
-            <span>{{ arg.estimated_read_time }}</span>
-          </div>
-          <h3 class="card-title">
-            <a href="{{ arg.get_absolute_url }}">{{ arg.title }}</a>
-            {% if request.user.is_staff %}
-            <button type="button" class="hit-edit-trigger" data-admin-edit="{% url 'admin:philosophy_argument_change' arg.pk %}" data-admin-title="Edit Argument: {{ arg.title }}" title="Edit in Live Drawer">[EDIT ✎]</button>
-            {% endif %}
-          </h3>
-          {% if arg.thesis %}
-            <p class="card-body">{{ arg.thesis }}</p>
-          {% endif %}
-        </article>
-      {% endfor %}
-    </div>
-  {% else %}
-    <div class="monochrome-card">
-      <p class="card-body">Archive entries currently being compiled.</p>
-    </div>
-  {% endif %}
-</section>
-
-<!-- Recent Projects / Downloads -->
-<section>
-  <div class="section-header">
-    <h2 class="section-title">Projects & Software</h2>
-    <a href="{% url 'projects:list' %}" class="section-subtitle">View All &rarr;</a>
-  </div>
-
-  {% if recent_projects %}
-    <div class="card-grid">
-      {% for proj in recent_projects %}
-        <article class="monochrome-card">
-          <div class="card-meta">
-            <span class="tag-badge">{% if proj.project_type %}{{ proj.project_type.name }}{% else %}Software{% endif %}</span>
-            <span>{{ proj.platform }}</span>
-            <span>&bull;</span>
-            <span>{{ proj.version }}</span>
-          </div>
-          <h3 class="card-title">
-            <a href="{{ proj.get_absolute_url }}">{{ proj.title }}</a>
-            {% if request.user.is_staff %}
-            <button type="button" class="hit-edit-trigger" data-admin-edit="{% url 'admin:projects_project_change' proj.pk %}" data-admin-title="Edit Project: {{ proj.title }}" title="Edit in Live Drawer">[EDIT ✎]</button>
-            {% endif %}
-          </h3>
-          <p class="card-body">{{ proj.tagline }}</p>
-          {% if proj.download_file and proj.show_download_button %}
-            <div style="margin-top: 1rem;">
-              <a href="{{ proj.get_absolute_url }}" class="btn-download" style="padding: 0.4rem 1rem; font-size: 0.8rem;">
-                Download ({{ proj.file_size_display|default:"File" }})
-              </a>
-            </div>
-          {% endif %}
-        </article>
-      {% endfor %}
-    </div>
-  {% else %}
-    <div class="monochrome-card">
-      <p class="card-body">Software releases and executable builds will appear here.</p>
-    </div>
-  {% endif %}
-</section>
+</div>
 {% endblock %}

@@ -1,78 +1,242 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static seo_tags %}
 
-{% block title %}Connect | {{ SITE_NAME }}{% endblock %}
-
-{% block meta_description %}HudIsThinking Connect: Platform for publishing philosophical works, hosting treatises, scheduling live debates, and engaging in structured dialectical inquiry.{% endblock %}
+{% block extra_head %}
+{% json_ld_script connect_ld %}
+{% json_ld_script faq_ld %}
+{% endblock %}
 
 {% block content %}
 <article class="reader-container connect-overview-container">
-  <header class="reader-header text-center">
-    <div class="connect-badge">{{ connect.badge|default:"[COMMUNITY & DIALECTIC PLATFORM]" }}</div>
-    <h1 class="reader-title">
-      {{ connect.title|default:"HudIsThinking Connect" }}
+
+  <!-- HERO -->
+  <header class="connect-hero text-center">
+    <div class="connect-badge">[PHILOSOPHY PUBLISHING &bull; DISCUSSIONS &bull; LIVE DEBATES]</div>
+    <h1 class="connect-hero-title">
+      Write What You Actually Think.<br>Debate It With People Who Read.
       {% if request.user.is_staff %}
       <button type="button" class="hit-edit-trigger" data-admin-edit="{% url 'admin:core_connectpage_change' connect.pk|default:1 %}" data-admin-title="Edit Connect Page" title="Edit in Live Drawer">[EDIT CONNECT ✎]</button>
       {% endif %}
     </h1>
-    <p class="section-subtitle">{{ connect.subtitle|default:"Independent philosophical publishing, live debate scheduling, and peer inquiry." }}</p>
-    
-    <div class="connect-cta-banner">
-      <a href="{{ connect.cta_url|default:'https://connect.hudisthinking.com/' }}" target="_blank" rel="noopener noreferrer" class="btn btn-connect-primary">
-        {{ connect.cta_label|default:"LAUNCH CONNECT &rarr;" }}
+    <p class="connect-hero-lead">
+      <strong>HudIsThinking Connect</strong> is an independent home for long-form philosophy. Publish formal or informal arguments, keep credit for your work, jump into focused discussion rooms, and schedule moderated live debates &mdash; all without algorithms burying nuance under outrage bait.
+    </p>
+
+    <div class="connect-cta-row">
+      <a href="https://connect.hudisthinking.com/register" target="_blank" rel="noopener noreferrer" class="btn btn-connect-primary">
+        Join Today &mdash; It&rsquo;s Free &rarr;
       </a>
-      <span class="connect-destination-label">{{ connect.destination_label|default:"connect.hudisthinking.com" }}</span>
+      <a href="https://connect.hudisthinking.com/archive" target="_blank" rel="noopener noreferrer" class="btn-secondary connect-btn-secondary">
+        Browse the Archive &rarr;
+      </a>
+    </div>
+
+    <div class="connect-sub-links">
+      <span>connect.hudisthinking.com</span>
+      <span aria-hidden="true">&bull;</span>
+      <a href="https://connect.hudisthinking.com/events" target="_blank" rel="noopener noreferrer">Upcoming Events</a>
+      <span aria-hidden="true">&bull;</span>
+      <a href="https://connect.hudisthinking.com/login" target="_blank" rel="noopener noreferrer">Sign In</a>
+    </div>
+
+    <div class="connect-quick-facts">
+      <div class="connect-fact"><strong>Free</strong><span>to create an account</span></div>
+      <div class="connect-fact"><strong>16</strong><span>core fields of philosophy</span></div>
+      <div class="connect-fact"><strong>Live</strong><span>Discord debate scheduling</span></div>
+      <div class="connect-fact"><strong>Yours</strong><span>Creative Commons options</span></div>
     </div>
   </header>
 
   <div class="connect-divider"></div>
 
-  <section class="connect-pillars-grid">
-    <div class="connect-pillar-card">
-      <div class="pillar-marker">[01]</div>
-      <h3 class="pillar-title">{{ connect.pillar_1_title|default:"Publish & Host Philosophy" }}</h3>
-      <p class="pillar-desc">
-        {{ connect.pillar_1_desc|default:"A dedicated home for independent authors and thinkers to publish formal philosophical works. Retain full authorship over arguments, systematic treatises, logic proofs, and essays within an archive designed for long-form contemplation rather than ephemeral feeds." }}
-      </p>
-    </div>
-
-    <div class="connect-pillar-card">
-      <div class="pillar-marker">[02]</div>
-      <h3 class="pillar-title">{{ connect.pillar_2_title|default:"Schedule Live Debates" }}</h3>
-      <p class="pillar-desc">
-        {{ connect.pillar_2_desc|default:"Organize and schedule live, real-time verbal or written debates with other philosophers. Set clear formal theses, establish dialectical constraints, agree on rules of engagement, and hold structured intellectual discourse in front of peers." }}
-      </p>
-    </div>
-
-    <div class="connect-pillar-card">
-      <div class="pillar-marker">[03]</div>
-      <h3 class="pillar-title">{{ connect.pillar_3_title|default:"Premise & Argument Discussions" }}</h3>
-      <p class="pillar-desc">
-        {{ connect.pillar_3_desc|default:"Engage deeply with works published by others. Start focused discussion threads dissecting individual premises, formulate rigorous counter-arguments, present counter-examples, and develop collaborative dialectical rebuttals." }}
-      </p>
-    </div>
-
-    <div class="connect-pillar-card">
-      <div class="pillar-marker">[04]</div>
-      <h3 class="pillar-title">{{ connect.pillar_4_title|default:"Dialectical Network" }}</h3>
-      <p class="pillar-desc">
-        {{ connect.pillar_4_desc|default:"Connect directly with peers pursuing epistemology, metaphysics, ethics, theology, and philosophical logic. Build an ongoing intellectual record and participate in a community founded on analytical rigor and open inquiry." }}
-      </p>
-    </div>
+  <!-- WHY CONNECT EXISTS -->
+  <section class="connect-section">
+    <div class="connect-kicker">[WHY WE BUILT THIS]</div>
+    <h2 class="connect-section-heading">Good ideas die in regular comment sections.</h2>
+    <p class="connect-prose">
+      Most platforms reward the loudest, shortest take. If you try to lay out a serious argument on free will, ethics, or consciousness, it gets buried in ten minutes by memes, dunk-quotes, and people who didn&rsquo;t read past the headline.
+    </p>
+    <p class="connect-prose">
+      <strong>Connect</strong> slows things down on purpose. Pieces live in a searchable archive organized by topic, discussions stay tied to the work itself, and real disagreements can move straight into a scheduled, moderated debate.
+    </p>
   </section>
 
-  <section class="connect-callout-panel">
-    <div class="connect-callout-inner">
-      <div class="connect-callout-heading">{{ connect.callout_heading|default:"ENTER THE PLATFORM" }}</div>
-      <p class="connect-callout-body">
-        {{ connect.callout_body|default:"Connect is an external standalone portal within the HudIsThinking ecosystem. Create an account, browse published philosophical treatises, schedule upcoming debates, or publish your own work today." }}
-      </p>
-      <div class="connect-callout-actions">
-        <a href="{{ connect.callout_cta_url|default:'https://connect.hudisthinking.com/' }}" target="_blank" rel="noopener noreferrer" class="btn btn-connect-primary">
-          {{ connect.callout_cta_label|default:"VISIT CONNECT.HUDISTHINKING.COM &rarr;" }}
-        </a>
+  <!-- FEATURE GRID -->
+  <section class="connect-section">
+    <div class="connect-kicker">[WHAT YOU CAN DO]</div>
+    <h2 class="connect-section-heading">Everything built for clear thinking &mdash; nothing in the way.</h2>
+
+    <div class="connect-pillars-grid">
+      <div class="connect-pillar-card">
+        <div class="pillar-marker">[01] PUBLISH &amp; KEEP CREDIT</div>
+        <h3 class="pillar-title">Formal Arguments, Essays &amp; Discussions</h3>
+        <p class="pillar-desc">
+          Post a structured formal argument, a looser informal essay, or an open discussion prompt. Edit your work anytime, add cover art, and pick an optional Creative Commons or Public Domain license (CC BY, CC BY-SA, and more) so everyone knows how your writing can be shared.
+        </p>
+      </div>
+
+      <div class="connect-pillar-card">
+        <div class="pillar-marker">[02] SCHEDULE LIVE DEBATES</div>
+        <h3 class="pillar-title">Turn Disagreement Into a Real Event</h3>
+        <p class="pillar-desc">
+          Want to hash something out live? Submit a debate request on Discord, link it directly to a published piece, propose preferred times across time zones, and get moderator sign-off. Approved debates show up in the Events calendar as upcoming, live now, or past &mdash; and readers can follow them for updates.
+        </p>
+      </div>
+
+      <div class="connect-pillar-card">
+        <div class="pillar-marker">[03] FOCUSED DISCUSSIONS</div>
+        <h3 class="pillar-title">Dissect the Argument, Not the Person</h3>
+        <p class="pillar-desc">
+          Every published work has threaded discussions, stance reactions, and voting built right in. Push back on a specific claim, offer a counter-example, or ask a sharp question without losing track of the original thesis.
+        </p>
+      </div>
+
+      <div class="connect-pillar-card">
+        <div class="pillar-marker">[04] MY STUDY WORKSPACE</div>
+        <h3 class="pillar-title">Your Personal Corner of the Archive</h3>
+        <p class="pillar-desc">
+          Follow the philosophy categories you actually care about to shape your reading feed. <em>My Study</em> keeps your drafts, active debates, recent replies, and continue-reading history in one calm dashboard instead of an endless timeline.
+        </p>
+      </div>
+
+      <div class="connect-pillar-card">
+        <div class="pillar-marker">[05] COMMUNITY &amp; PROFILES</div>
+        <h3 class="pillar-title">Follow Thinkers &amp; Build a Track Record</h3>
+        <p class="pillar-desc">
+          Browse member profiles, follow people whose writing challenges you, and build an ongoing record of arguments and discussions you stand behind. Control your own follow and privacy settings anytime.
+        </p>
+      </div>
+
+      <div class="connect-pillar-card">
+        <div class="pillar-marker">[06] SAFE &amp; MODERATED</div>
+        <h3 class="pillar-title">Clear Rules, Zero Dogpile Tolerance</h3>
+        <p class="pillar-desc">
+          One core standard: challenge ideas, not people. Connect ships with built-in reporting on every post, thread, message, and profile, language filtering, reviewed external links, and straightforward community guidelines.
+        </p>
       </div>
     </div>
   </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="connect-section">
+    <div class="connect-kicker">[HOW IT WORKS]</div>
+    <h2 class="connect-section-heading">Up and running in two minutes.</h2>
+
+    <div class="connect-steps-grid">
+      <div class="connect-step">
+        <span class="connect-step-num">01</span>
+        <h3>Create your free account</h3>
+        <p>Sign up, pick a username, and select the philosophy topics you want in your feed.</p>
+      </div>
+      <div class="connect-step">
+        <span class="connect-step-num">02</span>
+        <h3>Read, react, or publish</h3>
+        <p>Jump into the archive, leave thoughtful responses, or post your own formal or informal work.</p>
+      </div>
+      <div class="connect-step">
+        <span class="connect-step-num">03</span>
+        <h3>Debate &amp; follow events</h3>
+        <p>Request a moderated live debate on Discord or follow upcoming community discussions.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 16 PHILOSOPHY FIELDS -->
+  <section class="connect-section">
+    <div class="connect-kicker">[TOPICS COVERED]</div>
+    <h2 class="connect-section-heading">Organized across 16 core fields of philosophy.</h2>
+    <p class="connect-prose">
+      Whether you spend your nights thinking about consciousness, ethics, logic, political theory, or why anything exists at all, there&rsquo;s a dedicated home for it in the archive:
+    </p>
+    <div class="connect-topic-grid">
+      <a href="https://connect.hudisthinking.com/archive" target="_blank" rel="noopener noreferrer" class="connect-topic-pill">Metaphilosophy</a>
+      <a href="https://connect.hudisthinking.com/archive" target="_blank" rel="noopener noreferrer" class="connect-topic-pill">Logic &amp; Rationality</a>
+      <a href="https://connect.hudisthinking.com/archive" target="_blank" rel="noopener noreferrer" class="connect-topic-pill">Epistemology</a>
+      <a href="https://connect.hudisthinking.com/archive" target="_blank" rel="noopener noreferrer" class="connect-topic-pill">Metaphysics</a>
+      <a href="https://connect.hudisthinking.com/archive" target="_blank" rel="noopener noreferrer" class="connect-topic-pill">Philosophy of Mind</a>
+      <a href="https://connect.hudisthinking.com/archive" target="_blank" rel="noopener noreferrer" class="connect-topic-pill">Philosophy of Language</a>
+      <a href="https://connect.hudisthinking.com/archive" target="_blank" rel="noopener noreferrer" class="connect-topic-pill">Philosophy of Science</a>
+      <a href="https://connect.hudisthinking.com/archive" target="_blank" rel="noopener noreferrer" class="connect-topic-pill">Metaethics</a>
+      <a href="https://connect.hudisthinking.com/archive" target="_blank" rel="noopener noreferrer" class="connect-topic-pill">Normative Ethics</a>
+      <a href="https://connect.hudisthinking.com/archive" target="_blank" rel="noopener noreferrer" class="connect-topic-pill">Applied Ethics</a>
+      <a href="https://connect.hudisthinking.com/archive" target="_blank" rel="noopener noreferrer" class="connect-topic-pill">Political Philosophy</a>
+      <a href="https://connect.hudisthinking.com/archive" target="_blank" rel="noopener noreferrer" class="connect-topic-pill">Social Philosophy &amp; Ontology</a>
+      <a href="https://connect.hudisthinking.com/archive" target="_blank" rel="noopener noreferrer" class="connect-topic-pill">Philosophy of Religion</a>
+      <a href="https://connect.hudisthinking.com/archive" target="_blank" rel="noopener noreferrer" class="connect-topic-pill">Aesthetics</a>
+      <a href="https://connect.hudisthinking.com/archive" target="_blank" rel="noopener noreferrer" class="connect-topic-pill">Philosophy of Technology</a>
+      <a href="https://connect.hudisthinking.com/archive" target="_blank" rel="noopener noreferrer" class="connect-topic-pill">Meaning, Death &amp; Existentialism</a>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="connect-section">
+    <div class="connect-kicker">[COMMON QUESTIONS]</div>
+    <h2 class="connect-section-heading">Good to know before you join.</h2>
+    <div class="philosophical-apparatus" style="margin-top: 1.5rem;">
+      <details class="gothic-accordion">
+        <summary class="gothic-accordion-summary">
+          <span class="accordion-marker">[+]</span>
+          <span class="accordion-title">Do I need a philosophy degree to join?</span>
+        </summary>
+        <div class="gothic-accordion-content">
+          <p>Not at all. Connect is built for independent thinkers, students, writers, and curious readers just as much as academics. If you care about explaining your reasoning clearly and engaging in good faith, you&rsquo;ll fit right in.</p>
+        </div>
+      </details>
+
+      <details class="gothic-accordion">
+        <summary class="gothic-accordion-summary">
+          <span class="accordion-marker">[+]</span>
+          <span class="accordion-title">Is HudIsThinking Connect free?</span>
+        </summary>
+        <div class="gothic-accordion-content">
+          <p>Yes. Creating an account, browsing the archive, publishing your own arguments, joining discussion rooms, and requesting or following debates are free.</p>
+        </div>
+      </details>
+
+      <details class="gothic-accordion">
+        <summary class="gothic-accordion-summary">
+          <span class="accordion-marker">[+]</span>
+          <span class="accordion-title">How do live debates work?</span>
+        </summary>
+        <div class="gothic-accordion-content">
+          <p>You submit a debate request right inside Connect with the topic, your opponent&rsquo;s Discord handle (plus an optional linked work from the archive), and preferred times in your time zone. Moderators review it, and approved debates appear on the Events calendar so anyone can follow along.</p>
+        </div>
+      </details>
+
+      <details class="gothic-accordion">
+        <summary class="gothic-accordion-summary">
+          <span class="accordion-marker">[+]</span>
+          <span class="accordion-title">What happens to the things I publish?</span>
+        </summary>
+        <div class="gothic-accordion-content">
+          <p>You keep authorship of your writing, can edit your pieces later, and can choose whether to attach a Creative Commons or Public Domain license (or none at all). You can also delete your account directly from your profile settings anytime.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- CLOSING CTA -->
+  <section class="connect-callout-panel">
+    <div class="connect-callout-inner">
+      <div class="connect-kicker" style="margin-bottom: 0.75rem;">[ENTER CONNECT]</div>
+      <h2 class="connect-callout-heading">Ready to bring a real argument to the table?</h2>
+      <p class="connect-callout-body">
+        Join HudIsThinking Connect today. Read sharp writing across 16 fields of philosophy, publish your own work with full credit, and schedule debates that actually go somewhere.
+      </p>
+      <div class="connect-cta-row">
+        <a href="https://connect.hudisthinking.com/register" target="_blank" rel="noopener noreferrer" class="btn btn-connect-primary">
+          Join Today &rarr;
+        </a>
+        <a href="https://connect.hudisthinking.com/debates" target="_blank" rel="noopener noreferrer" class="btn-secondary connect-btn-secondary">
+          See Debates &rarr;
+        </a>
+      </div>
+      <p class="connect-callout-note">
+        Already have an account? <a href="https://connect.hudisthinking.com/login" target="_blank" rel="noopener noreferrer">Sign in to Connect</a>
+        &bull; <a href="{% url 'philosophy:list' %}">Read the HudIsThinking Archive</a>
+      </p>
+    </div>
+  </section>
+
 </article>
 {% endblock %}
