@@ -1,33 +1,9 @@
 {% extends 'base.html' %}
-{% load markdown_extras %}
-
-{% block title %}{{ project.title }} ({{ project.version }}) | {{ SITE_NAME }}{% endblock %}
-
-{% block meta_description %}{% if project.meta_description %}{{ project.meta_description }}{% else %}{{ project.tagline }}{% endif %}{% endblock %}
-
-{% block og_title %}{{ project.title }} | {{ SITE_NAME }}{% endblock %}
-{% block og_description %}{% if project.meta_description %}{{ project.meta_description }}{% else %}{{ project.tagline }}{% endif %}{% endblock %}
+{% load markdown_extras seo_tags %}
 
 {% block extra_head %}
 <!-- Structured Data (JSON-LD) for SoftwareApplication / Game -->
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "name": "{{ project.title|escapejs }}",
-  "operatingSystem": "{{ project.platform|escapejs }}",
-  "applicationCategory": "{% if project.project_type %}{{ project.project_type.name|escapejs }}{% else %}Software{% endif %}",
-  "softwareVersion": "{{ project.version|escapejs }}",
-  "description": "{% if project.meta_description %}{{ project.meta_description|escapejs }}{% else %}{{ project.tagline|escapejs }}{% endif %}",
-  {% if project.download_file %}
-  "downloadUrl": "{{ request.scheme }}://{{ request.get_host }}{{ project.download_file.url }}",
-  {% endif %}
-  "author": {
-    "@type": "Organization",
-    "name": "{{ LLC_NAME }}"
-  }
-}
-</script>
+{% json_ld_script software_ld %}
 {% endblock %}
 
 {% block content %}
@@ -115,7 +91,9 @@
 
   <div style="margin-top: 3.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between;">
     <a href="{% url 'projects:list' %}" class="btn-secondary">&larr; All Projects</a>
+    {% if request.user.is_staff %}
     <a href="{% url 'admin:projects_project_change' project.id %}" class="btn-secondary" data-no-swup>[Edit in Admin]</a>
+    {% endif %}
   </div>
 </article>
 {% endblock %}

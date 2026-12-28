@@ -9,14 +9,15 @@
   <p>[CHANGES PERSISTED - REFRESHING VIEW...]</p>
   <script>
     (function() {
-      // Unconditionally notify parent window that change was saved
+      const targetOrigin = window.location.origin;
+      // Notify same-origin parent window that change was saved
       if (window.parent && window.parent !== window) {
-        window.parent.postMessage({ action: 'saved' }, '*');
+        window.parent.postMessage({ action: 'saved' }, targetOrigin);
       }
       // If opened in a traditional popup window, close cleanly
       if (window.opener && window.opener !== window) {
         try {
-          window.opener.postMessage({ action: 'saved' }, '*');
+          window.opener.postMessage({ action: 'saved' }, targetOrigin);
         } catch (e) {}
         window.close();
       }

@@ -65,7 +65,10 @@ class MetaEditabilityTests(TestCase):
             show_featured_image=True,
             is_published=True
         )
-        response = self.client.get(reverse('core:custom_page', kwargs={'slug': 'axioms-of-thought'}))
+        # Legacy /page/<slug>/ URL 301-redirects to canonical /<slug>/
+        legacy_response = self.client.get(reverse('core:custom_page', kwargs={'slug': 'axioms-of-thought'}))
+        self.assertEqual(legacy_response.status_code, 301)
+        response = self.client.get(reverse('core:custom_page_direct', kwargs={'slug': 'axioms-of-thought'}))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Axioms of Thought")
         self.assertContains(response, "Truth is foundational.")

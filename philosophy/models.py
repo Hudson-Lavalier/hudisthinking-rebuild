@@ -1,6 +1,7 @@
 from django.db import models
 from django.urls import reverse
 from django.utils import timezone
+from seo.models import SEOMixin
 
 class PhilosophyCategory(models.Model):
     name = models.CharField(max_length=100, unique=True, help_text="Category name (e.g. 'Arguments', 'Essays', 'Metaphysics')")
@@ -31,7 +32,7 @@ class PhilosophyTag(models.Model):
         return self.name
 
 
-class Argument(models.Model):
+class Argument(SEOMixin):
     title = models.CharField(max_length=255)
     slug = models.SlugField(max_length=255, unique=True, help_text="URL-friendly identifier")
     category = models.ForeignKey(

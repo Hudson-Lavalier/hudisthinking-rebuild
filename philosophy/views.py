@@ -1,6 +1,8 @@
 from django.shortcuts import render, get_object_or_404
 from django.db.models import Q
+from seo.helpers import build_seo_context, build_seo_for_object
 from .models import Argument, PhilosophyCategory, PhilosophyTag
+
 
 def argument_list(request):
     category_slug = request.GET.get('category', '').strip()
@@ -25,6 +27,20 @@ def argument_list(request):
             Q(tags__name__icontains=search_query)
         ).distinct()
 
+    is_filtered = bool(category_slug or tag_slug or search_query)
+    seo = build_seo_context(
+        request,
+        title="Philosophy & Arguments",
+        description="Archive of formal philosophical arguments, essays, epistemology, metaphysics, and theology writings by HudIsThinking.",
+        canonical_path="/philosophy/",
+        robots='noindex, follow' if is_filtered else '',
+        breadcrumbs=[
+            {'name': 'Home', 'url': '/'},
+            {'name': 'Philosophy', 'url': '/philosophy/'},
+        ],
+        use_route_override=not is_filtered,
+    )
+
     return render(request, 'philosophy/list.html', {
         'arguments': arguments,
         'current_category': category_slug,
@@ -32,7 +48,9 @@ def argument_list(request):
         'search_query': search_query,
         'categories': categories,
         'all_tags': all_tags,
+        'seo': seo,
     })
+
 
 def argument_detail(request, slug):
     argument = get_object_or_404(
@@ -40,6 +58,48 @@ def argument_detail(request, slug):
         slug=slug,
         is_published=True
     )
+    seo = build_seo_for_object(
+        request,
+        argument,
+        og_type='article',
+        description_fallback=argument.thesis or f"{argument.title} by HudIsThinking",
+        breadcrumbs=[
+            {'name': 'Home', 'url': '/'},
+            {'name': 'Philosophy', 'url': '/philosophy/'},
+            {'name': argument.title, 'url': argument.get_absolute_url()},
+        ],
+    )
+    word_count = len((argument.content or '').split())
+    article_ld = {
+        '@context': 'https://schema.org',
+        '@type': 'Article',
+        'headline': argument.title,
+        'description': seo['description'],
+        'image': [seo['og_image']],
+        'datePublished': argument.published_date.isoformat() if argument.published_date else None,
+        'dateModified': argument.updated_at.isoformat() if argument.updated_at else None,
+        'wordCount': word_count,
+        'author': {
+            '@type': 'Organization',
+            'name': 'HudIsThinking LLC',
+        },
+        'publisher': {
+            '@type': 'Organization',
+            'name': 'HudIsThinking LLC',
+        },
+        'mainEntityOfPage': {
+            '@type': 'WebPage',
+            '@id': seo['canonical_url'],
+        },
+    }
+    if argument.category:
+        article_ld['articleSection'] = argument.category.name
+    tags_list = [t.name for t in argument.tags.all()]
+    if tags_list:
+        article_ld['keywords'] = ', '.join(tags_list)
+
     return render(request, 'philosophy/detail.html', {
         'argument': argument,
+        'seo': seo,
+        'article_ld': article_ld,
     })

@@ -8,10 +8,15 @@ class Command(BaseCommand):
     help = "Populate initial template entries, site configuration, categories, and default navigation"
 
     def handle(self, *args, **options):
+        import os
         User = get_user_model()
+        env_pwd = os.environ.get('DJANGO_SUPERUSER_PASSWORD')
         if not User.objects.filter(is_superuser=True).exists():
-            User.objects.create_superuser('hud', 'hud@hudisthinking.com', 'hd63^7387^#hGTe66URJ2*73917HG41284A')
-            self.stdout.write(self.style.SUCCESS("Superuser 'hud' created."))
+            if env_pwd:
+                User.objects.create_superuser('hud', 'hud@hudisthinking.com', env_pwd)
+                self.stdout.write(self.style.SUCCESS("Superuser 'hud' created from DJANGO_SUPERUSER_PASSWORD."))
+            else:
+                self.stdout.write(self.style.WARNING("Skipping superuser creation: DJANGO_SUPERUSER_PASSWORD is not set."))
 
         # 1. Site Configuration
         config, created = SiteConfiguration.objects.get_or_create(id=1, defaults={

@@ -31,12 +31,14 @@ def ensure_superusers():
 
 def ensure_content():
     from core.models import SiteConfiguration, AboutPage, ConnectPage, DBTemplate
+    from security.models import SecuritySettings
     from pathlib import Path
     from django.conf import settings
 
     SiteConfiguration.get_solo()
     AboutPage.get_solo()
     ConnectPage.get_solo()
+    SecuritySettings.get_solo()
 
     # Pre-populate DBTemplate catalog from filesystem
     template_names = [

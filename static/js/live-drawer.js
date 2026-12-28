@@ -34,8 +34,12 @@
     }
   }
 
+  function isSafeAdminUrl(url) {
+    return typeof url === 'string' && url.startsWith('/admin/') && !url.startsWith('//');
+  }
+
   function openEditDrawer(adminUrl, title) {
-    if (!drawer || !iframe) return;
+    if (!drawer || !iframe || !isSafeAdminUrl(adminUrl)) return;
     const popupUrl = adminUrl.includes('?') ? (adminUrl + '&_popup=1') : (adminUrl + '?_popup=1');
     iframe.src = popupUrl;
     if (title && document.getElementById('hit-drawer-title')) {
@@ -76,8 +80,9 @@
     }
   });
 
-  // Handle Django Admin popup save completion via postMessage
+  // Handle Django Admin popup save completion via postMessage (same-origin only)
   window.addEventListener('message', function (e) {
+    if (e.origin !== window.location.origin) return;
     if (e.data && e.data.action === 'saved') {
       closeEditDrawer();
 

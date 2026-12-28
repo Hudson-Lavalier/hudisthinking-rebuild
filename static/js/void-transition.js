@@ -52,6 +52,22 @@ document.addEventListener('DOMContentLoaded', () => {
     initPageFeatures();
   });
 
+  // Fire analytics pageviews on Swup client-side navigations
+  swup.hooks.on('page:view', () => {
+    if (typeof window.gtag === 'function') {
+      window.gtag('event', 'page_view', {
+        page_path: window.location.pathname + window.location.search,
+        page_title: document.title,
+      });
+    }
+    if (typeof window.plausible === 'function') {
+      window.plausible('pageview');
+    }
+    if (window.umami && typeof window.umami.track === 'function') {
+      window.umami.track();
+    }
+  });
+
   // Initial execution
   initPageFeatures();
 

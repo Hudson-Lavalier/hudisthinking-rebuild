@@ -1,0 +1,108 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+<div style="max-width: 1180px;">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
+    <div>
+      <h1 style="margin:0;color:#fff;letter-spacing:0.06em;text-transform:uppercase;">SEO &amp; Indexing Dashboard</h1>
+      <p style="margin:4px 0 0;color:#888;font-family:monospace;font-size:12px;">
+        Canonical Host: <strong style="color:#fff;">{{ seo_settings.clean_base_url }}</strong>
+        &bull; Analytics: <strong style="color:{% if analytics_configured %}#00e676{% else %}#ffb300{% endif %};">{% if analytics_configured %}CONFIGURED{% else %}NOT SET{% endif %}</strong>
+        &bull; Sitemap: <strong style="color:{% if seo_settings.enable_sitemap %}#00e676{% else %}#ff5252{% endif %};">{% if seo_settings.enable_sitemap %}ON{% else %}OFF{% endif %}</strong>
+      </p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <a href="/admin/seo/seosettings/1/change/" class="button">[GLOBAL SEO SETTINGS]</a>
+      <a href="/admin/seo/pageseooverride/" class="button">[ROUTE OVERRIDES]</a>
+      <a href="/admin/seo/redirect/" class="button">[REDIRECTS ({{ stats.redirects }})]</a>
+      <a href="/sitemap.xml" target="_blank" class="button">[/sitemap.xml]</a>
+      <a href="/robots.txt" target="_blank" class="button">[/robots.txt]</a>
+    </div>
+  </div>
+
+  <!-- Summary KPI Cards -->
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:24px;">
+    <div class="module" style="padding:14px;">
+      <div style="color:#777;font-size:11px;text-transform:uppercase;">Avg SEO Score</div>
+      <div style="font-size:28px;color:{% if stats.avg_score >= 80 %}#00e676{% elif stats.avg_score >= 50 %}#ffb300{% else %}#ff5252{% endif %};font-weight:700;">{{ stats.avg_score }}/100</div>
+    </div>
+    <div class="module" style="padding:14px;">
+      <div style="color:#777;font-size:11px;text-transform:uppercase;">Indexable Pages</div>
+      <div style="font-size:28px;color:#fff;font-weight:700;">{{ stats.indexable }}<span style="font-size:14px;color:#666;"> / {{ stats.total }}</span></div>
+    </div>
+    <div class="module" style="padding:14px;">
+      <div style="color:#777;font-size:11px;text-transform:uppercase;">Missing Focus KW</div>
+      <div style="font-size:28px;color:{% if stats.missing_kw == 0 %}#00e676{% else %}#ffb300{% endif %};font-weight:700;">{{ stats.missing_kw }}</div>
+    </div>
+    <div class="module" style="padding:14px;">
+      <div style="color:#777;font-size:11px;text-transform:uppercase;">Missing Description</div>
+      <div style="font-size:28px;color:{% if stats.missing_desc == 0 %}#00e676{% else %}#ff5252{% endif %};font-weight:700;">{{ stats.missing_desc }}</div>
+    </div>
+    <div class="module" style="padding:14px;">
+      <div style="color:#777;font-size:11px;text-transform:uppercase;">Active Redirects</div>
+      <div style="font-size:28px;color:#fff;font-weight:700;">{{ stats.redirects }}</div>
+    </div>
+  </div>
+
+  <!-- Audit Table -->
+  <div class="module" style="margin-bottom:24px;">
+    <h2>Page-by-Page SEO Audit (Lowest Score First)</h2>
+    <div style="overflow-x:auto;">
+      <table style="width:100%;border-collapse:collapse;">
+        <thead>
+          <tr style="border-bottom:1px solid #333;text-align:left;">
+            <th style="padding:8px 10px;">Score</th>
+            <th style="padding:8px 10px;">Type</th>
+            <th style="padding:8px 10px;">Page</th>
+            <th style="padding:8px 10px;">Focus Keyword</th>
+            <th style="padding:8px 10px;">Index</th>
+            <th style="padding:8px 10px;">Items to Improve</th>
+            <th style="padding:8px 10px;">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+          <tr style="border-bottom:1px solid #1e1e1e;">
+            <td style="padding:8px 10px;white-space:nowrap;">
+              <span style="padding:2px 6px;border:1px solid {% if row.grade == 'good' %}#00e676{% elif row.grade == 'warn' %}#ffb300{% else %}#ff5252{% endif %};color:{% if row.grade == 'good' %}#00e676{% elif row.grade == 'warn' %}#ffb300{% else %}#ff5252{% endif %};font-weight:700;font-size:11px;">
+                {{ row.score }}/100
+              </span>
+            </td>
+            <td style="padding:8px 10px;color:#888;white-space:nowrap;">{{ row.kind }}</td>
+            <td style="padding:8px 10px;">
+              <a href="{{ row.url }}" target="_blank" style="color:#fff;">{{ row.title }}</a>
+            </td>
+            <td style="padding:8px 10px;color:{% if row.focus_keyword %}#ccc{% else %}#ffb300{% endif %};">
+              {{ row.focus_keyword|default:"[missing]" }}
+            </td>
+            <td style="padding:8px 10px;">
+              {% if row.indexable %}<span style="color:#00e676;">YES</span>{% else %}<span style="color:#ff5252;">NO</span>{% endif %}
+            </td>
+            <td style="padding:8px 10px;color:#999;font-size:12px;">
+              {% if row.issues %}{{ row.issues|join:", " }}{% else %}<span style="color:#00e676;">All checks passed</span>{% endif %}
+            </td>
+            <td style="padding:8px 10px;white-space:nowrap;">
+              <a href="{{ row.admin_url }}" style="color:#fff;text-decoration:underline;">[EDIT]</a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="7" style="padding:14px;color:#777;">No pages found yet. Run <code>python seed_seo.py</code>.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Search Console Checklist -->
+  <div class="module" style="padding:16px;">
+    <h2 style="margin:-16px -16px 12px;padding:10px 16px;">Launch &amp; Search Console Checklist</h2>
+    <ol style="color:#ccc;line-height:1.8;padding-left:20px;margin:0;">
+      <li>Add your Google Search Console verification token in <strong>Global SEO Settings</strong> (or set <code>GOOGLE_SITE_VERIFICATION</code> env var on Cloud Run so it persists across redeploys).</li>
+      <li>Submit <code>{{ seo_settings.clean_base_url }}/sitemap.xml</code> in Google Search Console &amp; Bing Webmaster Tools.</li>
+      <li>Verify <code>{{ seo_settings.clean_base_url }}/robots.txt</code> returns <code>200</code> and <code>www.</code> 301-redirects to apex.</li>
+      <li>Verify your Cloud Run <code>.run.app</code> preview URL sends <code>X-Robots-Tag: noindex, nofollow</code>.</li>
+      <li>Note: Cloud Run uses ephemeral SQLite — keep production analytics/verification tokens in Cloud Run env vars and commit seeded defaults to <code>seed_seo.py</code>.</li>
+    </ol>
+  </div>
+</div>
+{% endblock %}

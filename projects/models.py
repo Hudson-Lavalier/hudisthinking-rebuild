@@ -2,6 +2,7 @@ import os
 from django.db import models
 from django.urls import reverse
 from django.utils import timezone
+from seo.models import SEOMixin
 
 class ProjectCategory(models.Model):
     name = models.CharField(max_length=100, unique=True, help_text="Category name (e.g. 'Games', 'Executables', 'Tools')")
@@ -18,7 +19,7 @@ class ProjectCategory(models.Model):
         return self.name
 
 
-class Project(models.Model):
+class Project(SEOMixin):
     title = models.CharField(max_length=255)
     slug = models.SlugField(max_length=255, unique=True, help_text="URL-friendly identifier")
     project_type = models.ForeignKey(
@@ -88,6 +89,11 @@ class Project(models.Model):
         max_length=160,
         blank=True,
         help_text="Optional SEO description override."
+    )
+    meta_keywords = models.CharField(
+        max_length=255,
+        blank=True,
+        help_text="Optional comma-separated keywords (emitted only if enabled in Global SEO Settings)."
     )
 
     class Meta:

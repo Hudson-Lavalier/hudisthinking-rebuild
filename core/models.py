@@ -1,5 +1,6 @@
 from django.db import models
 from django.urls import reverse
+from seo.models import SEOMixin
 
 class SiteConfiguration(models.Model):
     site_title = models.CharField(max_length=150, default="HudIsThinking")
@@ -115,7 +116,7 @@ class NavigationItem(models.Model):
         return f"[{self.get_location_display()}] {self.label} -> {self.url}"
 
 
-class CustomPage(models.Model):
+class CustomPage(SEOMixin):
     title = models.CharField(max_length=200)
     slug = models.SlugField(max_length=200, unique=True, help_text="URL slug (e.g. 'manifesto' makes it accessible at /manifesto/)")
     featured_image = models.ImageField(
@@ -130,6 +131,11 @@ class CustomPage(models.Model):
     )
     content = models.TextField(help_text="Page body content (Markdown and HTML supported).")
     meta_description = models.CharField(max_length=160, blank=True)
+    meta_keywords = models.CharField(
+        max_length=255,
+        blank=True,
+        help_text="Optional comma-separated keywords (emitted only if enabled in Global SEO Settings)."
+    )
     is_published = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -143,7 +149,7 @@ class CustomPage(models.Model):
         return self.title
 
     def get_absolute_url(self):
-        return reverse('core:custom_page', kwargs={'slug': self.slug})
+        return reverse('core:custom_page_direct', kwargs={'slug': self.slug})
 
 
 class AboutPage(models.Model):

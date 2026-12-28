@@ -7,10 +7,10 @@ from core.models import CustomPage
 class LiveEditorApiTests(TestCase):
     def setUp(self):
         self.client = Client()
-        self.staff_user = User.objects.create_user(
+        self.staff_user = User.objects.create_superuser(
             username='staff_test',
+            email='staff@example.com',
             password='secret_password_123',
-            is_staff=True
         )
         self.normal_user = User.objects.create_user(
             username='normal_test',
@@ -125,5 +125,6 @@ class LiveEditorApiTests(TestCase):
     def test_admin_popup_response_rendered(self):
         from django.template.loader import render_to_string
         rendered = render_to_string('admin/popup_response.html', {})
-        self.assertIn("postMessage({ action: 'saved' }, '*')", rendered)
+        self.assertIn("postMessage({ action: 'saved' }, targetOrigin)", rendered)
+        self.assertNotIn("'*'", rendered)
 

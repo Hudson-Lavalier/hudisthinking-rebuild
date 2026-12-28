@@ -1,4 +1,5 @@
 from django.urls import path
+from django.views.generic import RedirectView
 from . import views, api_views
 
 app_name = 'core'
@@ -11,6 +12,11 @@ urlpatterns = [
     path('', views.home, name='home'),
     path('connect/', views.connect, name='connect'),
     path('about/', views.about, name='about'),
-    path('page/<slug:slug>/', views.custom_page, name='custom_page'),
+    # Canonicalize /page/<slug>/ -> /<slug>/ (301) to prevent duplicate content URLs
+    path(
+        'page/<slug:slug>/',
+        RedirectView.as_view(pattern_name='core:custom_page_direct', permanent=True),
+        name='custom_page',
+    ),
     path('<slug:slug>/', views.custom_page, name='custom_page_direct'),
 ]

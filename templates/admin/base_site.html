@@ -3,6 +3,12 @@
 
 {% block title %}{{ title }} | {{ site_title|default:"HIT Admin" }}{% endblock %}
 
+{% block userlinks %}
+  <a href="/admin/seo-dashboard/" style="color:#00e676;font-weight:700;margin-right:10px;">[SEO]</a>
+  <a href="/admin/security-dashboard/" style="color:#ff7043;font-weight:700;margin-right:10px;">[SECURITY]</a>
+  {{ block.super }}
+{% endblock %}
+
 {% block extrahead %}
 {{ block.super }}
 <style>

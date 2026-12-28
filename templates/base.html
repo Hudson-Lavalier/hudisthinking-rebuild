@@ -1,21 +1,13 @@
-{% load static %}
+{% load static seo_tags %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  {% block google_tag %}{% render_google_tag %}{% endblock %}
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}{{ SITE_NAME }}{% endblock %}</title>
-  
-  <meta name="description" content="{% block meta_description %}{{ SITE_DESCRIPTION }}{% endblock %}">
-  {% block meta_keywords %}{% endblock %}
+  <title>{% block title %}{% if seo.title %}{{ seo.title }}{% else %}{{ SITE_NAME }}{% endif %}{% endblock %}</title>
 
-  <!-- OpenGraph -->
-  <meta property="og:site_name" content="{{ SITE_NAME }}">
-  <meta property="og:title" content="{% block og_title %}{{ SITE_NAME }}{% endblock %}">
-  <meta property="og:description" content="{% block og_description %}{{ SITE_DESCRIPTION }}{% endblock %}">
-  <meta property="og:type" content="{% block og_type %}website{% endblock %}">
-  <meta property="og:url" content="{{ request.build_absolute_uri }}">
-  <meta property="og:image" content="{% block og_image %}{% if site_config and site_config.logo %}{{ request.scheme }}://{{ request.get_host }}{{ site_config.logo.url }}{% else %}{{ request.scheme }}://{{ request.get_host }}{% static 'images/logo.png' %}{% endif %}{% endblock %}">
+  {% block seo_head %}{% render_seo_head seo %}{% endblock %}
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="{% if site_config and site_config.favicon %}{{ site_config.favicon.url }}{% else %}{% static 'images/logo.png' %}{% endif %}">
@@ -39,17 +31,6 @@
   {% endif %}
 
   {% block extra_head %}{% endblock %}
-
-  <!-- Global JSON-LD Schema -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    "name": "{{ SITE_NAME }}",
-    "url": "{{ request.scheme }}://{{ request.get_host }}/",
-    "description": "{{ SITE_DESCRIPTION }}"
-  }
-  </script>
 </head>
 <body>
   <!-- Atmospheric Background Firefly Wisps (Background Only) -->

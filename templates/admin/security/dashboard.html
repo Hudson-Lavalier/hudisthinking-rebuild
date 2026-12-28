@@ -1,0 +1,159 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+<div style="max-width: 1220px;">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
+    <div>
+      <h1 style="margin:0;color:#fff;letter-spacing:0.06em;text-transform:uppercase;">Security &amp; Weird Activity Log</h1>
+      <p style="margin:4px 0 0;color:#888;font-family:monospace;font-size:12px;">
+        Logging: <strong style="color:{% if sec_settings.enable_activity_logging %}#00e676{% else %}#ff5252{% endif %};">{% if sec_settings.enable_activity_logging %}ON{% else %}OFF{% endif %}</strong>
+        &bull; Lockout: <strong style="color:{% if sec_settings.enable_login_lockout %}#00e676{% else %}#ffb300{% endif %};">{% if sec_settings.enable_login_lockout %}{{ sec_settings.max_failed_logins }} fails / {{ sec_settings.lockout_window_minutes }}m{% else %}OFF{% endif %}</strong>
+        &bull; Retention cap: <strong style="color:#fff;">{{ sec_settings.max_events_retained }} events</strong>
+      </p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <a href="/admin/security/securitysettings/1/change/" class="button">[SECURITY SETTINGS]</a>
+      <a href="/admin/security/securityevent/" class="button">[FULL TABLE VIEW]</a>
+      <form method="post" style="display:inline;">{% csrf_token %}<input type="hidden" name="action" value="resolve_all"><button type="submit" class="button">[MARK ALL RESOLVED]</button></form>
+      <form method="post" style="display:inline;">{% csrf_token %}<input type="hidden" name="action" value="clear_resolved"><button type="submit" class="button">[CLEAR RESOLVED]</button></form>
+    </div>
+  </div>
+
+  <!-- KPI Summary -->
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:24px;">
+    <div class="module" style="padding:14px;">
+      <div style="color:#777;font-size:11px;text-transform:uppercase;">Open High / Critical</div>
+      <div style="font-size:28px;color:{% if stats.unresolved_high > 0 %}#ff5252{% else %}#00e676{% endif %};font-weight:700;">{{ stats.unresolved_high }}</div>
+    </div>
+    <div class="module" style="padding:14px;">
+      <div style="color:#777;font-size:11px;text-transform:uppercase;">Failed Logins (24h)</div>
+      <div style="font-size:28px;color:{% if stats.failed_logins_24h > 0 %}#ffb300{% else %}#fff{% endif %};font-weight:700;">{{ stats.failed_logins_24h }}</div>
+    </div>
+    <div class="module" style="padding:14px;">
+      <div style="color:#777;font-size:11px;text-transform:uppercase;">Scanner Probes (24h)</div>
+      <div style="font-size:28px;color:{% if stats.scanner_probes_24h > 0 %}#ffb300{% else %}#fff{% endif %};font-weight:700;">{{ stats.scanner_probes_24h }}</div>
+    </div>
+    <div class="module" style="padding:14px;">
+      <div style="color:#777;font-size:11px;text-transform:uppercase;">API Denied/Tamper (24h)</div>
+      <div style="font-size:28px;color:{% if stats.api_events_24h > 0 %}#ff7043{% else %}#00e676{% endif %};font-weight:700;">{{ stats.api_events_24h }}</div>
+    </div>
+    <div class="module" style="padding:14px;">
+      <div style="color:#777;font-size:11px;text-transform:uppercase;">Locked IPs Now</div>
+      <div style="font-size:28px;color:{% if stats.locked_ips > 0 %}#ff5252{% else %}#00e676{% endif %};font-weight:700;">{{ stats.locked_ips }}</div>
+    </div>
+    <div class="module" style="padding:14px;">
+      <div style="color:#777;font-size:11px;text-transform:uppercase;">Total Logged</div>
+      <div style="font-size:28px;color:#fff;font-weight:700;">{{ stats.total }}</div>
+    </div>
+  </div>
+
+  <!-- Posture + Top IPs -->
+  <div style="display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:24px;">
+    <div class="module">
+      <h2>Hardening Posture Checks</h2>
+      <ul style="list-style:none;margin:0;padding:12px 14px;">
+        {% for status, label, detail in posture %}
+        <li style="margin:6px 0;font-family:monospace;font-size:12px;">
+          <span style="font-weight:700;color:{% if status == 'pass' %}#00e676{% elif status == 'warn' %}#ffb300{% else %}#ff5252{% endif %};">[{{ status|upper }}]</span>
+          <strong style="color:#fff;">{{ label }}:</strong>
+          <span style="color:#bbb;">{{ detail }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="module">
+      <h2>Noisiest IPs (24h)</h2>
+      <table style="width:100%;border-collapse:collapse;">
+        <thead>
+          <tr style="border-bottom:1px solid #333;text-align:left;">
+            <th style="padding:8px 10px;">IP</th>
+            <th style="padding:8px 10px;text-align:right;">Hits</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in top_ips %}
+          <tr style="border-bottom:1px solid #1e1e1e;">
+            <td style="padding:6px 10px;font-family:monospace;color:#fff;">{{ row.ip_address }}</td>
+            <td style="padding:6px 10px;text-align:right;color:#ffb300;font-weight:700;">{{ row.count }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="2" style="padding:12px;color:#777;">No suspicious IPs in the last 24h.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Filter Bar -->
+  <form method="get" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px;">
+    <select name="severity">
+      <option value="">All Severities</option>
+      {% for val, label in severity_choices %}
+      <option value="{{ val }}" {% if severity_filter == val %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <select name="type">
+      <option value="">All Event Types</option>
+      {% for val, label in type_choices %}
+      <option value="{{ val }}" {% if type_filter == val %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <label style="color:#ccc;font-family:monospace;font-size:12px;">
+      <input type="checkbox" name="open" value="1" {% if only_open %}checked{% endif %}> Unresolved only
+    </label>
+    <button type="submit" class="button">[FILTER]</button>
+    <a href="/admin/security-dashboard/" style="color:#888;font-family:monospace;font-size:12px;">[RESET]</a>
+  </form>
+
+  <!-- Activity Log Table -->
+  <div class="module">
+    <h2>Recent Weird Activity (Latest 150)</h2>
+    <div style="overflow-x:auto;">
+      <table style="width:100%;border-collapse:collapse;">
+        <thead>
+          <tr style="border-bottom:1px solid #333;text-align:left;">
+            <th style="padding:8px 10px;">Time (UTC)</th>
+            <th style="padding:8px 10px;">Severity</th>
+            <th style="padding:8px 10px;">Type</th>
+            <th style="padding:8px 10px;">IP</th>
+            <th style="padding:8px 10px;">User</th>
+            <th style="padding:8px 10px;">Summary</th>
+            <th style="padding:8px 10px;">State</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for ev in events %}
+          <tr style="border-bottom:1px solid #1e1e1e;{% if ev.is_resolved %}opacity:0.55;{% endif %}">
+            <td style="padding:7px 10px;white-space:nowrap;color:#888;font-size:11px;">{{ ev.timestamp|date:"Y-m-d H:i:s" }}</td>
+            <td style="padding:7px 10px;white-space:nowrap;">
+              <span style="padding:2px 6px;border:1px solid {% if ev.severity == 'critical' %}#ff1744{% elif ev.severity == 'high' %}#ff7043{% elif ev.severity == 'medium' %}#ffb300{% elif ev.severity == 'low' %}#9e9e9e{% else %}#8ab4f8{% endif %};color:{% if ev.severity == 'critical' %}#ff1744{% elif ev.severity == 'high' %}#ff7043{% elif ev.severity == 'medium' %}#ffb300{% elif ev.severity == 'low' %}#9e9e9e{% else %}#8ab4f8{% endif %};font-size:10px;font-weight:700;text-transform:uppercase;">{{ ev.severity }}</span>
+            </td>
+            <td style="padding:7px 10px;white-space:nowrap;color:#ccc;font-size:12px;">{{ ev.get_event_type_display }}</td>
+            <td style="padding:7px 10px;white-space:nowrap;font-family:monospace;color:#fff;font-size:12px;">{{ ev.ip_address|default:"-" }}</td>
+            <td style="padding:7px 10px;white-space:nowrap;color:#aaa;font-size:12px;">{{ ev.username_attempted|default:"-" }}</td>
+            <td style="padding:7px 10px;color:#ddd;font-size:12px;">
+              <a href="/admin/security/securityevent/{{ ev.pk }}/change/" style="color:#fff;">{{ ev.summary }}</a>
+            </td>
+            <td style="padding:7px 10px;white-space:nowrap;">
+              {% if ev.is_resolved %}
+                <span style="color:#00e676;font-size:11px;">[RESOLVED]</span>
+              {% else %}
+                <form method="post" style="display:inline;">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="resolve_one">
+                  <input type="hidden" name="event_id" value="{{ ev.pk }}">
+                  <button type="submit" style="background:transparent;border:1px solid #555;color:#ccc;padding:2px 6px;font-size:10px;cursor:pointer;">[RESOLVE]</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="7" style="padding:16px;color:#777;">No weird activity logged matching these filters. Quiet horizon.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

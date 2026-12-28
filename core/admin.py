@@ -4,6 +4,8 @@ from django.contrib import admin
 from django import forms
 from django.conf import settings
 from django.utils.html import format_html
+from seo.admin import SEOAdminMixin
+from seo.audit import audit_custom_page
 from .models import SiteConfiguration, DBTemplate, NavigationItem, CustomPage, AboutPage, ConnectPage, MediaItem
 
 class DBTemplateForm(forms.ModelForm):
@@ -108,10 +110,11 @@ class NavigationItemAdmin(admin.ModelAdmin):
 
 
 @admin.register(CustomPage)
-class CustomPageAdmin(admin.ModelAdmin):
-    list_display = ('title', 'slug', 'show_featured_image', 'is_published', 'updated_at')
-    list_filter = ('is_published', 'show_featured_image')
-    search_fields = ('title', 'slug', 'content')
+class CustomPageAdmin(SEOAdminMixin, admin.ModelAdmin):
+    seo_audit_func = staticmethod(audit_custom_page)
+    list_display = ('title', 'slug', 'seo_score_badge', 'show_featured_image', 'is_published', 'noindex', 'updated_at')
+    list_filter = ('is_published', 'noindex', 'show_featured_image')
+    search_fields = ('title', 'slug', 'content', 'focus_keyword')
     prepopulated_fields = {'slug': ('title',)}
     fieldsets = (
         ('Page Content', {
@@ -121,10 +124,7 @@ class CustomPageAdmin(admin.ModelAdmin):
             'fields': ('featured_image', 'show_featured_image'),
             'description': 'Optional visual asset displayed at the top of the page.'
         }),
-        ('SEO Metadata', {
-            'classes': ('collapse',),
-            'fields': ('meta_description',),
-        }),
+        SEOAdminMixin.SEO_FIELDSET,
     )
 
 

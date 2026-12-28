@@ -1,4 +1,6 @@
 from django.contrib import admin
+from seo.admin import SEOAdminMixin
+from seo.audit import audit_project
 from .models import Project, ProjectCategory
 
 @admin.register(ProjectCategory)
@@ -10,11 +12,12 @@ class ProjectCategoryAdmin(admin.ModelAdmin):
 
 
 @admin.register(Project)
-class ProjectAdmin(admin.ModelAdmin):
-    list_display = ('title', 'project_type', 'version', 'show_download_button', 'show_featured_image', 'is_published', 'release_date')
+class ProjectAdmin(SEOAdminMixin, admin.ModelAdmin):
+    seo_audit_func = staticmethod(audit_project)
+    list_display = ('title', 'project_type', 'version', 'seo_score_badge', 'show_download_button', 'show_featured_image', 'is_published', 'noindex', 'release_date')
     list_editable = ('show_download_button', 'show_featured_image')
-    list_filter = ('project_type', 'show_download_button', 'show_featured_image', 'platform', 'is_published', 'release_date')
-    search_fields = ('title', 'tagline', 'description')
+    list_filter = ('project_type', 'show_download_button', 'show_featured_image', 'platform', 'is_published', 'noindex', 'release_date')
+    search_fields = ('title', 'tagline', 'description', 'focus_keyword')
     prepopulated_fields = {'slug': ('title',)}
     fieldsets = (
         ('Overview', {
@@ -31,8 +34,5 @@ class ProjectAdmin(admin.ModelAdmin):
         ('External Links', {
             'fields': ('github_url', 'itch_url'),
         }),
-        ('SEO Metadata (Optional)', {
-            'classes': ('collapse',),
-            'fields': ('meta_description',),
-        }),
+        SEOAdminMixin.SEO_FIELDSET,
     )

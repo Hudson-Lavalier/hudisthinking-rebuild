@@ -1,0 +1,197 @@
+"""
+Idempotent SEO baseline seeder for HudIsThinkingSite.
+
+Ensures every fresh Cloud Run container boots with:
+- Global SEOSettings (pulling optional verification/analytics env vars so they survive redeploys)
+- PageSEOOverride entries for core static/listing routes
+- Sensible focus keywords and meta descriptions on seeded essays/projects (only where blank)
+- Lower sitemap priority for legal compliance pages
+"""
+import os
+from decimal import Decimal
+import django
+
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
+django.setup()
+
+from core.models import CustomPage
+from philosophy.models import Argument
+from projects.models import Project
+from seo.models import PageSEOOverride, SEOSettings
+
+
+def seed_seo():
+    # 1. Global SEOSettings (singleton id=1)
+    seo_obj, _ = SEOSettings.objects.get_or_create(id=1)
+
+    env_overrides = {
+        'canonical_base_url': os.environ.get('SEO_CANONICAL_BASE_URL', '').strip(),
+        'google_site_verification': os.environ.get('GOOGLE_SITE_VERIFICATION', '').strip(),
+        'bing_site_verification': os.environ.get('BING_SITE_VERIFICATION', '').strip(),
+        'gtm_id': os.environ.get('GTM_ID', '').strip(),
+        'ga4_measurement_id': os.environ.get('GA4_MEASUREMENT_ID', '').strip(),
+        'plausible_domain': os.environ.get('PLAUSIBLE_DOMAIN', '').strip(),
+        'plausible_script_url': os.environ.get('PLAUSIBLE_SCRIPT_URL', '').strip(),
+        'umami_website_id': os.environ.get('UMAMI_WEBSITE_ID', '').strip(),
+        'umami_script_url': os.environ.get('UMAMI_SCRIPT_URL', '').strip(),
+        'twitter_handle': os.environ.get('TWITTER_HANDLE', '').strip(),
+    }
+    changed = False
+    for field, val in env_overrides.items():
+        if val and getattr(seo_obj, field) != val:
+            setattr(seo_obj, field, val)
+            changed = True
+
+    if not seo_obj.gtm_id.strip():
+        seo_obj.gtm_id = "GTM-MDVDS9VP"
+        changed = True
+
+    if not seo_obj.same_as_links.strip():
+        seo_obj.same_as_links = "https://connect.hudisthinking.com/"
+        changed = True
+
+    if changed:
+        seo_obj.save()
+
+    # 2. Core Route SEO Overrides
+    route_defaults = [
+        {
+            'path': '/',
+            'label': 'Homepage',
+            'seo_title': 'HudIsThinking | Philosophy, Dialectic & Indie Software',
+            'meta_description': 'Formal philosophical arguments, the HudIsThinking Connect debate platform, and downloadable indie games and software tools by HudIsThinking LLC.',
+            'focus_keyword': 'HudIsThinking',
+            'sitemap_priority': Decimal('1.0'),
+            'sitemap_changefreq': 'weekly',
+        },
+        {
+            'path': '/philosophy/',
+            'label': 'Philosophy Archive',
+            'seo_title': 'Philosophy & Formal Arguments | HudIsThinking',
+            'meta_description': 'Read formal philosophical arguments, essays on predeterminism, epistemology, ethics, and philosophy of religion by HudIsThinking.',
+            'focus_keyword': 'philosophical arguments',
+            'sitemap_priority': Decimal('0.9'),
+            'sitemap_changefreq': 'weekly',
+        },
+        {
+            'path': '/projects/',
+            'label': 'Projects & Software',
+            'seo_title': 'Projects, Games & Software Tools | HudIsThinking',
+            'meta_description': 'Explore downloadable indie games, dialectical tools, desktop utilities, and Arch Linux monochrome configs built by HudIsThinking.',
+            'focus_keyword': 'indie software',
+            'sitemap_priority': Decimal('0.9'),
+            'sitemap_changefreq': 'weekly',
+        },
+        {
+            'path': '/connect/',
+            'label': 'About Connect',
+            'seo_title': 'HudIsThinking Connect | Philosophy Publishing & Live Debates',
+            'meta_description': 'Publish philosophical treatises, schedule live structured debates, and dissect premises with peers on HudIsThinking Connect.',
+            'focus_keyword': 'philosophy debates',
+            'sitemap_priority': Decimal('0.9'),
+            'sitemap_changefreq': 'weekly',
+        },
+        {
+            'path': '/about/',
+            'label': 'About',
+            'seo_title': 'About HudIsThinking LLC',
+            'meta_description': 'Learn about HudIsThinking LLC — independent philosophical inquiry, structured debate tooling, and minimalist software development.',
+            'focus_keyword': 'HudIsThinking LLC',
+            'sitemap_priority': Decimal('0.6'),
+            'sitemap_changefreq': 'monthly',
+        },
+    ]
+    for data in route_defaults:
+        path = data['path']
+        defaults = {k: v for k, v in data.items() if k != 'path'}
+        PageSEOOverride.objects.get_or_create(path=path, defaults=defaults)
+
+    # 3. Default focus keywords & priority tuning for seeded arguments (only if blank)
+    arg_keywords = {
+        'the-argument-from-spiritual-non-convergence': (
+            'spiritual non-convergence',
+            'A formal philosophical argument from spiritual non-convergence examining conflicting religious experiences and epistemic justification.',
+        ),
+        'why-god-is-ultimately-responsible-for-sins-occurrence': (
+            'responsibility for sin',
+            'An analytical argument examining divine omniscience, sovereignty, and why God is ultimately responsible for sin occurring.',
+        ),
+        'architectural-establishism-a-take-on-predeterminism': (
+            'predeterminism',
+            'Architectural Establishism explores predeterminism, structural causality, and human agency within a formal philosophical framework.',
+        ),
+    }
+    for slug, (kw, desc) in arg_keywords.items():
+        arg = Argument.objects.filter(slug=slug).first()
+        if arg:
+            dirty = False
+            if not arg.focus_keyword:
+                arg.focus_keyword = kw
+                dirty = True
+            if not arg.meta_description:
+                arg.meta_description = desc[:160]
+                dirty = True
+            if arg.sitemap_priority == Decimal('0.7'):
+                arg.sitemap_priority = Decimal('0.8')
+                dirty = True
+            if dirty:
+                arg.save()
+
+    # 4. Default focus keywords for seeded projects (only if blank)
+    proj_keywords = {
+        'nesd': 'NESD',
+        'nesd-archive': 'NESD archive',
+        'ant-game': 'ant colony game',
+        'hud': 'user directory tool',
+        'tactical-deck-architect': 'deck architect game',
+        'enmity': 'Enmity game',
+        'arch-monochrome-shell': 'Arch Linux monochrome shell',
+        'argument-board-app': 'argument mapping board',
+        'interactive-writer': 'interactive writing app',
+        'desktop-buddy-companion': 'desktop buddy companion',
+        'terminal-trader-game': 'terminal trader game',
+    }
+    for slug, kw in proj_keywords.items():
+        proj = Project.objects.filter(slug=slug).first()
+        if proj:
+            dirty = False
+            if not proj.focus_keyword:
+                proj.focus_keyword = kw
+                dirty = True
+            if not proj.meta_description and proj.tagline:
+                proj.meta_description = proj.tagline[:160]
+                dirty = True
+            if dirty:
+                proj.save()
+
+    # 5. Legal compliance pages: lower sitemap priority, keep indexable (helpful for app store reviews / trust)
+    legal_slugs = [
+        'privacy-policy',
+        'terms-of-service',
+        'terminal-trader-privacy-policy',
+        'terminal-trader-terms-of-service',
+    ]
+    for slug in legal_slugs:
+        page = CustomPage.objects.filter(slug=slug).first()
+        if page:
+            dirty = False
+            if page.sitemap_priority != Decimal('0.3'):
+                page.sitemap_priority = Decimal('0.3')
+                dirty = True
+            if page.sitemap_changefreq != 'yearly':
+                page.sitemap_changefreq = 'yearly'
+                dirty = True
+            if not page.meta_description:
+                page.meta_description = f"{page.title} for HudIsThinking LLC."[:160]
+                dirty = True
+            if not page.focus_keyword:
+                page.focus_keyword = page.title.lower()[:120]
+                dirty = True
+            if dirty:
+                page.save()
+
+    print("SEO baseline seeded successfully.")
+
+
+if __name__ == '__main__':
+    seed_seo()
