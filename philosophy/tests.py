@@ -84,3 +84,28 @@ class PhilosophyTests(TestCase):
         self.assertIn("HudIsThinking LLC", self.argument.get_apa_citation)
         self.assertIn("On the Bounds of Computational Perception", self.argument.get_mla_citation)
 
+    def test_classical_comparison_callouts_render(self):
+        cases = [
+            ('architectural-establishism-a-take-on-predeterminism', 'Pereboom'),
+            ('the-argument-from-spiritual-non-convergence', 'Invisible Gardener'),
+            ('why-god-is-ultimately-responsible-for-sins-occurrence', 'Mackie'),
+        ]
+        for slug, expected in cases:
+            arg = Argument.objects.create(
+                title=slug,
+                slug=slug,
+                category=self.category,
+                thesis='Test thesis.',
+                content='Test body.',
+            )
+            res = self.client.get(reverse('philosophy:detail', kwargs={'slug': arg.slug}))
+            self.assertEqual(res.status_code, 200)
+            body = res.content.decode('utf-8')
+            self.assertIn(expected, body)
+            self.assertIn('Related Classical Arguments', body)
+            self.assertLess(body.index('Test body.'), body.index('Related Classical Arguments'))
+            if slug == 'architectural-establishism-a-take-on-predeterminism':
+                self.assertIn('Note on architectural determinism:', body)
+                self.assertLess(body.index('Note on architectural determinism:'), body.index('Test body.'))
+
+

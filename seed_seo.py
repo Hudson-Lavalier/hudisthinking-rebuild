@@ -111,12 +111,12 @@ def seed_seo():
         'the-argument-from-spiritual-non-convergence': {
             'focus_keyword': 'spiritual non-convergence',
             'seo_title': 'The Argument from Spiritual Non-Convergence',
-            'meta_description': 'A formal philosophical argument from spiritual non-convergence examining conflicting religious experiences and epistemic justification.',
+            'meta_description': 'Formal argument from spiritual non-convergence comparing divine hiddenness, Hume on miracles, falsifiability, and prayer trials across tested domains.',
         },
         'why-god-is-ultimately-responsible-for-sins-occurrence': {
-            'focus_keyword': 'responsibility for sin',
+            'focus_keyword': 'responsible for sin',
             'seo_title': 'Why God Is Ultimately Responsible for Sin’s Occurrence',
-            'meta_description': 'An analytical argument examining divine omniscience, sovereignty, and why God is ultimately responsible for sin occurring.',
+            'meta_description': 'Argument on why God is responsible for sin, engaging the problem of evil, the author of sin objection, Mackie, and the free will defense.',
         },
         'architectural-establishism-a-take-on-predeterminism': {
             'focus_keyword': 'architectural determinism',
@@ -128,13 +128,13 @@ def seed_seo():
         arg = Argument.objects.filter(slug=slug).first()
         if arg:
             dirty = False
-            if not arg.focus_keyword or (slug == 'architectural-establishism-a-take-on-predeterminism' and arg.focus_keyword == 'predeterminism'):
+            if not arg.focus_keyword or (slug == 'architectural-establishism-a-take-on-predeterminism' and arg.focus_keyword == 'predeterminism') or (slug == 'why-god-is-ultimately-responsible-for-sins-occurrence' and arg.focus_keyword == 'responsibility for sin'):
                 arg.focus_keyword = cfg['focus_keyword']
                 dirty = True
             if not arg.seo_title:
                 arg.seo_title = cfg['seo_title'][:70]
                 dirty = True
-            if not arg.meta_description or slug == 'architectural-establishism-a-take-on-predeterminism':
+            if not arg.meta_description or slug in arg_defaults:
                 arg.meta_description = cfg['meta_description'][:160]
                 dirty = True
             if arg.sitemap_priority == Decimal('0.7'):
