@@ -1249,7 +1249,6 @@ html.is-rendering .transition-void {
 
 .connect-pillar-card:hover {
   border-color: #ffffff;
-  transform: translateY(-2px);
 }
 
 .pillar-marker {

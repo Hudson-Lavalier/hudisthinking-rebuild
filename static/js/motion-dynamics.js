@@ -69,33 +69,68 @@
     });
   }
 
-  /* ---------------- 9. Velocity Tilt ---------------- */
+  /* ---------------- 9. Velocity Tilt (Buttery 60fps Lerp, Zero Jitter) ---------------- */
   function initTilt() {
     if (prefersReduced() || isCoarsePointer()) return;
-    const selector = '.monochrome-card, .connect-pillar-card, [data-tilt]';
+    const selector = '.monochrome-card, .connect-pillar-card, [data-tilt]:not(.hit-node-popover)';
     document.querySelectorAll(selector).forEach((card) => {
       if (card.dataset.dynTiltBound) return;
       card.dataset.dynTiltBound = '1';
-      let lastX = 0;
-      let lastY = 0;
-      card.addEventListener('mouseenter', (e) => {
-        lastX = e.clientX;
-        lastY = e.clientY;
-      });
-      card.addEventListener('mousemove', (e) => {
-        const rect = card.getBoundingClientRect();
-        const vx = Math.max(-1, Math.min(1, (e.clientX - lastX) / 18));
-        const vy = Math.max(-1, Math.min(1, (e.clientY - lastY) / 18));
-        const px = (e.clientX - rect.left) / rect.width - 0.5;
-        const py = (e.clientY - rect.top) / rect.height - 0.5;
-        lastX = e.clientX;
-        lastY = e.clientY;
-        const rotY = (px * 4.5 + vx * 1.4).toFixed(2);
-        const rotX = (-py * 4.5 - vy * 1.4).toFixed(2);
-        card.style.transform = `perspective(750px) rotateX(${rotX}deg) rotateY(${rotY}deg)`;
-      });
-      card.addEventListener('mouseleave', () => {
+
+      let cachedRect = null;
+      let targetRX = 0;
+      let targetRY = 0;
+      let curRX = 0;
+      let curRY = 0;
+      let rafId = null;
+      let active = false;
+
+      function tick() {
+        const ease = active ? 0.14 : 0.11;
+        curRX += (targetRX - curRX) * ease;
+        curRY += (targetRY - curRY) * ease;
+
+        if (!active && Math.abs(curRX) < 0.02 && Math.abs(curRY) < 0.02) {
+          card.style.transform = '';
+          card.style.willChange = '';
+          rafId = null;
+          return;
+        }
+        card.style.transform = `perspective(1000px) rotateX(${curRX.toFixed(3)}deg) rotateY(${curRY.toFixed(3)}deg)`;
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function ensureLoop() {
+        if (!rafId) {
+          card.style.willChange = 'transform';
+          rafId = requestAnimationFrame(tick);
+        }
+      }
+
+      card.addEventListener('mouseenter', () => {
+        // Cache un-tilted rect once so tilt never oscillates its own coordinates
         card.style.transform = '';
+        cachedRect = card.getBoundingClientRect();
+        active = true;
+        ensureLoop();
+      });
+
+      card.addEventListener('mousemove', (e) => {
+        if (!cachedRect) cachedRect = card.getBoundingClientRect();
+        const px = Math.max(-0.5, Math.min(0.5, (e.clientX - cachedRect.left) / cachedRect.width - 0.5));
+        const py = Math.max(-0.5, Math.min(0.5, (e.clientY - cachedRect.top) / cachedRect.height - 0.5));
+        // Subtle, weighted tilt (max ~2.4 deg) — zero jitter on long wide cards
+        targetRY = px * 4.2;
+        targetRX = -py * 4.2;
+        ensureLoop();
+      }, { passive: true });
+
+      card.addEventListener('mouseleave', () => {
+        active = false;
+        cachedRect = null;
+        targetRX = 0;
+        targetRY = 0;
+        ensureLoop();
       });
     });
   }

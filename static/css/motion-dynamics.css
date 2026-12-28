@@ -233,10 +233,11 @@
   display: inline-block;
 }
 
-/* ---------------- 9. Velocity Tilt ---------------- */
-[data-tilt] {
+/* ---------------- 9. Velocity Tilt (rAF drives transform — never fight CSS transition) ---------------- */
+.monochrome-card,
+.connect-pillar-card {
   transform-style: preserve-3d;
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 /* ==========================================================================
