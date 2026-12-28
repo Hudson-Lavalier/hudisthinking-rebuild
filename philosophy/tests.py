@@ -107,5 +107,28 @@ class PhilosophyTests(TestCase):
             if slug == 'architectural-establishism-a-take-on-predeterminism':
                 self.assertIn('Note on architectural determinism:', body)
                 self.assertLess(body.index('Note on architectural determinism:'), body.index('Test body.'))
+            self.assertIn('CC BY-ND 4.0', body)
+
+    def test_sanitize_content_preserves_license_footer(self):
+        import json, re
+        with open('extracted_verbatim_articles.json', 'r', encoding='utf-8') as f:
+            raw = json.load(f)
+        for slug in (
+            'the-argument-from-spiritual-non-convergence',
+            'why-god-is-ultimately-responsible-for-sins-occurrence',
+            'architectural-establishism-a-take-on-predeterminism',
+        ):
+            c = raw[slug]['content']
+            last_details = list(re.finditer(r'</details>', c, re.IGNORECASE))
+            self.assertTrue(last_details)
+            tail = c[last_details[-1].end():]
+            license_match = re.search(
+                r'(<p\b[^>]*>(?:(?!</p>).)*(?:licensed\s+under|CC\s+BY-ND|creativecommons\.org).*?</p>)\s*$',
+                tail,
+                flags=re.IGNORECASE | re.DOTALL,
+            )
+            self.assertIsNotNone(license_match, f'Missing license footer match for {slug}')
+            self.assertIn('CC BY-ND 4.0', license_match.group(1))
+
 
 

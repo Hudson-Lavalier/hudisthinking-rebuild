@@ -41,10 +41,18 @@ def sanitize_content(raw_html):
     c = re.sub(r'<img\b[^>]*\bsrc=[\'"]\s*[\'"][^>]*>', '', c, flags=re.IGNORECASE)
 
     # If article contains accordions (<details>), Elementor appended an unstyled duplicate dump of all accordion contents after the last </details> tag.
-    # Truncate at the last </details> tag to eliminate the duplicate text dump.
+    # Truncate the duplicate dump while preserving any trailing license/citation footer (e.g., Version 1.0 / CC BY-ND 4.0).
     last_details = list(re.finditer(r'</details>', c, re.IGNORECASE))
     if last_details:
+        tail = c[last_details[-1].end():]
+        license_match = re.search(
+            r'(<p\b[^>]*>(?:(?!</p>).)*(?:licensed\s+under|CC\s+BY-ND|creativecommons\.org).*?</p>)\s*$',
+            tail,
+            flags=re.IGNORECASE | re.DOTALL,
+        )
         c = c[:last_details[-1].end()]
+        if license_match:
+            c = c + '\n\n' + license_match.group(1)
 
     # Normalize whitespace-only lines
     c = re.sub(r'^[ \t]+$', '', c, flags=re.MULTILINE)
