@@ -68,3 +68,50 @@ class ProjectsTests(TestCase):
         self.assertEqual(list_res.status_code, 200)
         self.assertNotContains(list_res, f"Download ({self.project.file_size_display})")
 
+
+
+class ProjectPagesTests(TestCase):
+    def setUp(self):
+        self.client = Client()
+        self.cat = ProjectCategory.objects.create(name='Games', slug='games')
+        self.p1 = Project.objects.create(
+            title='Argument Board App',
+            slug='argument-board-app',
+            project_type=self.cat,
+            tagline='Cork-board argument mapping workspace.',
+            description='Detailed overview. ' * 40,
+            is_published=True,
+        )
+        self.p2 = Project.objects.create(
+            title='Terminal Trader',
+            slug='terminal-trader-game',
+            project_type=self.cat,
+            tagline='Offline financial empire simulation.',
+            description='Detailed simulation. ' * 40,
+            is_published=True,
+        )
+        self.p3 = Project.objects.create(
+            title='Underfoot',
+            slug='ant-game',
+            project_type=self.cat,
+            tagline='Hex-grid ant colony simulation.',
+            description='Detailed simulation. ' * 40,
+            is_published=True,
+        )
+
+    def test_static_cover_image_used_in_page_and_og(self):
+        resp = self.client.get(self.p1.get_absolute_url(), HTTP_HOST='hudisthinking.com')
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, '/static/images/projects/argument-board-app.png')
+        self.assertContains(resp, 'og:image" content="https://hudisthinking.com/static/images/projects/argument-board-app.png"')
+
+        resp2 = self.client.get(self.p2.get_absolute_url(), HTTP_HOST='hudisthinking.com')
+        self.assertContains(resp2, '/static/images/projects/terminal-trader-game.png')
+
+    def test_related_projects_excludes_current(self):
+        resp = self.client.get(self.p1.get_absolute_url(), HTTP_HOST='hudisthinking.com')
+        self.assertContains(resp, 'Related Projects')
+        self.assertContains(resp, '/projects/terminal-trader-game/')
+        self.assertContains(resp, '/projects/ant-game/')
+        related_part = resp.content.decode('utf-8').split('Related Projects')[1]
+        self.assertNotIn('href="/projects/argument-board-app/"', related_part)

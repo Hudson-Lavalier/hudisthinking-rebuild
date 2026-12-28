@@ -34,6 +34,10 @@
       <div class="featured-media-frame">
         <img src="{{ project.featured_image.url }}" alt="{{ project.title }}" class="featured-media-img">
       </div>
+    {% elif static_cover_url and project.show_featured_image %}
+      <div class="featured-media-frame">
+        <img src="{{ static_cover_url }}" alt="{{ project.title }} preview" class="featured-media-img">
+      </div>
     {% endif %}
   </header>
 
@@ -89,7 +93,30 @@
   </div>
   {% endif %}
 
-  <div style="margin-top: 3.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between;">
+  {% if related_projects %}
+  <section style="margin-top: 3.5rem; padding-top: 2rem; border-top: 1px solid var(--border-subtle);">
+    <div class="section-header" style="margin-bottom: 1.25rem;">
+      <h2 class="section-title" style="font-size: 1.1rem;">Related Projects</h2>
+      <a href="{% url 'projects:list' %}" class="section-subtitle">Browse All &rarr;</a>
+    </div>
+    <div class="card-grid">
+      {% for rp in related_projects %}
+      <article class="monochrome-card">
+        <div class="card-meta">
+          <span class="tag-badge">{{ rp.project_type.name|default:"Software" }}</span>
+          <span>{{ rp.platform }}</span>
+        </div>
+        <h3 class="card-title" style="font-size: 1.05rem;">
+          <a href="{{ rp.get_absolute_url }}">{{ rp.title }}</a>
+        </h3>
+        <p class="card-body" style="font-size: 0.9rem;">{{ rp.tagline }}</p>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <div style="margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between;">
     <a href="{% url 'projects:list' %}" class="btn-secondary">&larr; All Projects</a>
     {% if request.user.is_staff %}
     <a href="{% url 'admin:projects_project_change' project.id %}" class="btn-secondary" data-no-swup>[Edit in Admin]</a>

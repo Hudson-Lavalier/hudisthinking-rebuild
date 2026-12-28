@@ -1,7 +1,17 @@
+from pathlib import Path
+from django.conf import settings
 from django.shortcuts import render, get_object_or_404
 from django.db.models import Q
+from django.templatetags.static import static
 from seo.helpers import build_seo_context, build_seo_for_object
 from .models import Project, ProjectCategory
+
+
+def _resolve_static_cover(slug: str) -> str:
+    rel = f"images/projects/{slug}.png"
+    if (Path(settings.BASE_DIR) / 'static' / rel).exists():
+        return static(rel)
+    return ''
 
 
 def project_list(request):
@@ -52,6 +62,8 @@ def project_detail(request, slug):
         slug=slug,
         is_published=True
     )
+    static_cover_url = '' if project.featured_image else _resolve_static_cover(project.slug)
+
     seo = build_seo_for_object(
         request,
         project,
@@ -63,6 +75,10 @@ def project_detail(request, slug):
             {'name': project.title, 'url': project.get_absolute_url()},
         ],
     )
+    # Upgrade OG / Twitter / schema image to static project cover when no DB upload exists
+    if static_cover_url and not project.og_image and not project.featured_image:
+        seo['og_image'] = f"{seo['base_url']}{static_cover_url}"
+
     software_ld = {
         '@context': 'https://schema.org',
         '@type': 'SoftwareApplication',
@@ -86,8 +102,19 @@ def project_detail(request, slug):
             else f"{seo['base_url']}{dl_link}"
         )
 
+    related_qs = Project.objects.filter(is_published=True).exclude(pk=project.pk).select_related('project_type')
+    same_cat = list(related_qs.filter(project_type=project.project_type)[:3]) if project.project_type else []
+    if len(same_cat) < 3:
+        existing_ids = {p.pk for p in same_cat}
+        extra = list(related_qs.exclude(pk__in=existing_ids)[: 3 - len(same_cat)])
+        related_projects = same_cat + extra
+    else:
+        related_projects = same_cat
+
     return render(request, 'projects/detail.html', {
         'project': project,
+        'static_cover_url': static_cover_url,
+        'related_projects': related_projects,
         'seo': seo,
         'software_ld': software_ld,
     })

@@ -163,15 +163,18 @@ def audit_argument(obj) -> dict:
 
 
 def audit_project(obj) -> dict:
+    from pathlib import Path
+    from django.conf import settings
     title = obj.seo_title or obj.title
     desc = obj.meta_description or obj.tagline or ''
+    has_static_cover = (Path(settings.BASE_DIR) / 'static' / 'images' / 'projects' / f'{obj.slug}.png').exists()
     return run_seo_audit(
         title=title,
         description=desc,
         body=f"{obj.tagline or ''} {obj.description or ''}",
         slug=obj.slug,
         focus_keyword=obj.focus_keyword,
-        has_image=bool(obj.og_image or obj.featured_image),
+        has_image=bool(obj.og_image or obj.featured_image or has_static_cover),
         is_published=obj.is_published,
         noindex=obj.noindex,
         min_words=100,
