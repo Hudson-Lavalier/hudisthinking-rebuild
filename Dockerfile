@@ -22,6 +22,7 @@ COPY . .
 RUN python manage.py collectstatic --noinput && \
     python manage.py migrate --noinput && \
     python seed_verbatim_articles.py && \
+    python seed_essays.py && \
     python seed_projects.py && \
     python seed_legal_pages.py && \
     python seed_about.py && \

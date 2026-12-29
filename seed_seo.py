@@ -123,6 +123,11 @@ def seed_seo():
             'seo_title': 'Architectural Determinism & Establishism on Predeterminism',
             'meta_description': 'How Architectural Establishism relates to architectural determinism — a formal philosophical framework examining predeterminism, agency, and structural design.',
         },
+        'divine-hiddenness-why-is-everything-spiritual-hidden': {
+            'focus_keyword': 'divine hiddenness',
+            'seo_title': 'Divine Hiddenness: Why Is the Spiritual World Hidden Too?',
+            'meta_description': "Even as an atheist, I think divine hiddenness misses the mark. Why does Schellenberg's premise fail — and why is the spiritual world hidden too?",
+        },
     }
     for slug, cfg in arg_defaults.items():
         arg = Argument.objects.filter(slug=slug).first()
