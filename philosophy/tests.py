@@ -134,7 +134,11 @@ class PhilosophyTests(TestCase):
         import seed_essays
         seed_essays.seed_essays()
         arg = Argument.objects.get(slug='divine-hiddenness-why-is-everything-spiritual-hidden')
-        res = self.client.get(reverse('philosophy:detail', kwargs={'slug': arg.slug}))
+        self.assertEqual(arg.category.slug, 'essays')
+        self.assertEqual(arg.category.name, 'Essays')
+        self.assertTrue(arg.is_published)
+        self.assertFalse(arg.noindex)
+        res = self.client.get(reverse('philosophy:detail', kwargs={'slug': arg.slug}), HTTP_HOST='hudisthinking.com')
         self.assertEqual(res.status_code, 200)
         body = res.content.decode('utf-8')
         self.assertIn('Schellenberg', body)
@@ -143,8 +147,17 @@ class PhilosophyTests(TestCase):
         self.assertIn('the-argument-from-spiritual-non-convergence', body)
         self.assertIn('Note on Quoted First-Person Passages', body)
         self.assertIn('CC BY-ND 4.0', body)
+        self.assertNotIn('noindex', body.lower())
         self.assertNotIn('While Hudson', body)
         self.assertNotIn('Hudson argues', body)
+
+        sitemap_res = self.client.get('/sitemap.xml', HTTP_HOST='hudisthinking.com')
+        self.assertEqual(sitemap_res.status_code, 200)
+        self.assertContains(sitemap_res, f'/philosophy/{arg.slug}/')
+
+        feed_res = self.client.get('/philosophy/feed/', HTTP_HOST='hudisthinking.com')
+        self.assertEqual(feed_res.status_code, 200)
+        self.assertContains(feed_res, f'/philosophy/{arg.slug}/')
 
 
 

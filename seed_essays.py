@@ -151,9 +151,13 @@ CITE_MLA = (
 
 
 def seed_essays():
-    cat_args, _ = PhilosophyCategory.objects.get_or_create(
-        slug='arguments',
-        defaults={'name': 'Arguments', 'order': 1, 'description': 'Formal philosophical arguments and treatises.'},
+    cat_essays, _ = PhilosophyCategory.objects.get_or_create(
+        slug='essays',
+        defaults={
+            'name': 'Essays',
+            'order': 2,
+            'description': 'Philosophical essays, commentary, and responses to classical and contemporary arguments.',
+        },
     )
     tag_theology, _ = PhilosophyTag.objects.get_or_create(
         slug='philosophy-of-religion',
@@ -172,7 +176,7 @@ def seed_essays():
         slug=ESSAY_SLUG,
         defaults={
             'title': ESSAY_TITLE,
-            'category': cat_args,
+            'category': cat_essays,
             'published_date': '2026-12-28',
             'thesis': ESSAY_THESIS,
             'content': ESSAY_CONTENT.strip(),
