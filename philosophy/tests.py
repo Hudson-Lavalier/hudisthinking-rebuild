@@ -130,5 +130,18 @@ class PhilosophyTests(TestCase):
             self.assertIsNotNone(license_match, f'Missing license footer match for {slug}')
             self.assertIn('CC BY-ND 4.0', license_match.group(1))
 
+    def test_divine_hiddenness_essay_seeds_and_renders(self):
+        import seed_essays
+        seed_essays.seed_essays()
+        arg = Argument.objects.get(slug='divine-hiddenness-why-is-everything-spiritual-hidden')
+        res = self.client.get(reverse('philosophy:detail', kwargs={'slug': arg.slug}))
+        self.assertEqual(res.status_code, 200)
+        self.assertContains(res, 'Schellenberg')
+        self.assertContains(res, 'Swinburne')
+        self.assertContains(res, 'straw deity')
+        self.assertContains(res, 'the-argument-from-spiritual-non-convergence')
+        self.assertContains(res, 'CC BY-ND 4.0')
+
+
 
 

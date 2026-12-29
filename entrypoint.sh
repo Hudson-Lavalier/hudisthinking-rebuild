@@ -3,6 +3,7 @@ set -e
 
 # Run migrations, seed baselines, and ensure superuser credentials exist on every container boot
 python manage.py migrate --noinput
+python seed_essays.py
 python seed_projects.py
 python seed_legal_pages.py
 python seed_about.py
