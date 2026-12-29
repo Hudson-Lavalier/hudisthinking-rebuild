@@ -168,6 +168,9 @@ STORAGES = {
     },
 }
 
+# Serve static assets with a 30-day browser cache TTL
+WHITENOISE_MAX_AGE = 60 * 60 * 24 * 30
+
 # Media files (Downloadable Executables, Game Archives, Thumbnails)
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'

@@ -20,7 +20,7 @@ def render_seo_head(context, seo_data=None):
         '@id': f"{base_url}/#organization",
         'name': llc_name,
         'url': f"{base_url}/",
-        'logo': seo.get('og_image', ''),
+        'logo': f"{base_url}/static/images/logo.png",
     }
     if seo_settings and seo_settings.same_as_list:
         org['sameAs'] = seo_settings.same_as_list

@@ -498,6 +498,7 @@
         });
 
       popover.classList.add('is-open');
+      popover.inert = false;
       popover.setAttribute('aria-hidden', 'false');
     }
 
@@ -505,6 +506,7 @@
       selected = null;
       if (popover) {
         popover.classList.remove('is-open');
+        popover.inert = true;
         popover.setAttribute('aria-hidden', 'true');
       }
     }

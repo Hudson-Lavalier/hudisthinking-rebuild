@@ -123,6 +123,11 @@ class MetaEditabilityTests(TestCase):
         self.assertNotIn('arg:hidden-draft-node', node_ids)
         # Semantic fallback link stays in HTML for SEO
         self.assertContains(resp, '/philosophy/published-web-essay/')
+        # Accessibility & PageSpeed guards
+        self.assertContains(resp, 'id="hit-node-popover" class="hit-node-popover" aria-hidden="true" inert')
+        self.assertContains(resp, 'width="38" height="38"')
+        self.assertContains(resp, 'static/images/logo-nav.png')
+        self.assertContains(resp, '/static/images/logo.png')
 
     def test_about_page_seed_and_preserves_custom_edits(self):
         from core.models import AboutPage

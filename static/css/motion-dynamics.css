@@ -545,6 +545,7 @@
     display: none;
   }
 
+  .container:has(#home-web-shell),
   .container.home-wide-host {
     max-width: min(1600px, calc(100vw - 2.5rem));
   }
