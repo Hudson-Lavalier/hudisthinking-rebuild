@@ -1,7 +1,18 @@
+from pathlib import Path
+from django.conf import settings
 from django.shortcuts import render, get_object_or_404
 from django.db.models import Q
+from django.templatetags.static import static
 from seo.helpers import build_seo_context, build_seo_for_object
 from .models import Argument, PhilosophyCategory, PhilosophyTag
+
+
+def _resolve_static_cover(slug: str) -> str:
+    covers_dir = Path(settings.BASE_DIR) / 'static' / 'images' / 'philosophy'
+    for ext in ('jpg', 'png', 'webp'):
+        if (covers_dir / f'{slug}.{ext}').exists():
+            return static(f'images/philosophy/{slug}.{ext}')
+    return ''
 
 
 def argument_list(request):
@@ -58,6 +69,7 @@ def argument_detail(request, slug):
         slug=slug,
         is_published=True
     )
+    static_cover_url = '' if argument.featured_image else _resolve_static_cover(argument.slug)
     seo = build_seo_for_object(
         request,
         argument,
@@ -69,6 +81,8 @@ def argument_detail(request, slug):
             {'name': argument.title, 'url': argument.get_absolute_url()},
         ],
     )
+    if static_cover_url and not argument.og_image and not argument.featured_image:
+        seo['og_image'] = f"{seo['base_url']}{static_cover_url}"
     word_count = len((argument.content or '').split())
     article_ld = {
         '@context': 'https://schema.org',
@@ -100,6 +114,7 @@ def argument_detail(request, slug):
 
     return render(request, 'philosophy/detail.html', {
         'argument': argument,
+        'static_cover_url': static_cover_url,
         'seo': seo,
         'article_ld': article_ld,
     })

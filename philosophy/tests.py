@@ -147,6 +147,8 @@ class PhilosophyTests(TestCase):
         self.assertIn('the-argument-from-spiritual-non-convergence', body)
         self.assertIn('Note on Quoted First-Person Passages', body)
         self.assertIn('CC BY-ND 4.0', body)
+        self.assertIn('/static/images/philosophy/divine-hiddenness-why-is-everything-spiritual-hidden.jpg', body)
+        self.assertIn('og:image" content="https://hudisthinking.com/static/images/philosophy/divine-hiddenness-why-is-everything-spiritual-hidden.jpg"', body)
         self.assertNotIn('noindex', body.lower())
         self.assertNotIn('While Hudson', body)
         self.assertNotIn('Hudson argues', body)

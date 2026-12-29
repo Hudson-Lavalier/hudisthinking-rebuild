@@ -147,15 +147,19 @@ def run_seo_audit(
 
 
 def audit_argument(obj) -> dict:
+    from pathlib import Path
+    from django.conf import settings
     title = obj.seo_title or obj.title
     desc = obj.meta_description or obj.thesis or ''
+    covers_dir = Path(settings.BASE_DIR) / 'static' / 'images' / 'philosophy'
+    has_static_cover = any((covers_dir / f'{obj.slug}.{ext}').exists() for ext in ('jpg', 'png', 'webp'))
     return run_seo_audit(
         title=title,
         description=desc,
         body=f"{obj.thesis or ''} {obj.content or ''}",
         slug=obj.slug,
         focus_keyword=obj.focus_keyword,
-        has_image=bool(obj.og_image or obj.featured_image),
+        has_image=bool(obj.og_image or obj.featured_image or has_static_cover),
         is_published=obj.is_published,
         noindex=obj.noindex,
         min_words=300,

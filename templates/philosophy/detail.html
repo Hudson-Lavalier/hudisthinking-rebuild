@@ -34,6 +34,10 @@
       <div class="featured-media-frame">
         <img src="{{ argument.featured_image.url }}" alt="{{ argument.title }}" class="featured-media-img">
       </div>
+    {% elif static_cover_url and argument.show_featured_image %}
+      <div class="featured-media-frame">
+        <img src="{{ static_cover_url }}" alt="{{ argument.title }}" class="featured-media-img">
+      </div>
     {% endif %}
 
     {% if argument.thesis %}
